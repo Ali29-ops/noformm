@@ -32,7 +32,7 @@
     "collection": "Collection",
     "materials": "Materials",
     "otherWorlds": "Other worlds",
-    "email": "studio@noform.design"
+    "email": "info@noformfurniture.com"
   },
   "showroom": {
     "enter": "Enter the showroom",
@@ -426,7 +426,11 @@
     "saveAddress": "Save this address to my account",
     "useSaved": "Deliver to a saved address",
     "newAddress": "Enter a new address",
-    "acceptTerms": "I accept the terms of sale and the delivery & returns policy.",
+    "acceptLead": "I accept the",
+    "termsLink": "terms of sale",
+    "shippingLink": "delivery & shipping policy",
+    "refundsLink": "refund & cancellation policy",
+    "and": "and",
     "lowStock": "Only {count} left",
     "outOfStock": "Not available",
     "madeToOrder": "Made to order"
@@ -531,8 +535,9 @@
     "lowStock": "Only {count} in studio",
     "care": "Care",
     "sku": "Reference",
-    "delivery": "Delivery across Egypt. Returns within {days} days.",
-    "deliveryLink": "Delivery & returns",
+    "delivery": "Delivery within Egypt and worldwide.",
+    "deliveryLink": "Delivery & shipping",
+    "refundsLink": "Refunds & cancellations",
     "color": "Colour",
     "fabric": "Fabric",
     "leather": "Leather",
@@ -587,11 +592,11 @@
         },
         {
           "title": "Cancellations and refunds",
-          "body": "If the studio cannot fulfil a confirmed order, the deposit is refunded in full. If you cancel a confirmed order of in-studio pieces before dispatch, the deposit is refunded less any costs incurred. Deposits on made-to-order pieces are non-refundable once production has begun."
+          "body": "Cancellations, returns, exchanges and refunds are set out in the Refund & Cancellation Policy, including the rules for made-to-order pieces and the rights that apply to defective or non-conforming products."
         },
         {
           "title": "Made to order",
-          "body": "Some pieces are made to order. Lead times are shown on the piece and confirmed with your order. Made-to-order pieces cannot be cancelled once production has begun."
+          "body": "Many pieces are made to order. An estimated production timeframe is communicated before the order is confirmed. Production starts once the order is confirmed and the specifications have been approved. Custom pieces may need additional time."
         },
         {
           "title": "Ownership",
@@ -600,26 +605,457 @@
       ]
     },
     "shipping": {
-      "title": "Delivery & returns.",
+      "title": "Delivery & shipping.",
       "updated": "Last updated",
+      "lede": [
+        "At NO FORM, we believe the experience of receiving a piece should be just as considered as the piece itself.",
+        "Every order is handled with care, from production and quality inspection to packaging and delivery. Whether your order is travelling across the city or across the world, our aim is to ensure it reaches you safely and in excellent condition."
+      ],
       "sections": [
         {
-          "title": "Delivery",
-          "body": "We deliver across Egypt. Delivery fees depend on the governorate and are shown at checkout. Large pieces are delivered by the studio's courier partner and require someone to receive them."
+          "title": "1. Worldwide Shipping",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "NO FORM offers delivery within Egypt and international shipping to destinations worldwide, subject to shipping availability and destination requirements."
+            },
+            {
+              "type": "p",
+              "text": "For international orders, customers are welcome to contact our team to discuss shipping arrangements, estimated costs and delivery timelines before placing an order."
+            }
+          ]
         },
         {
-          "title": "Timing",
-          "body": "In-studio pieces ship within 3–5 working days of confirmation. Made-to-order pieces follow the lead time shown on the piece."
+          "title": "2. Production & Processing Times",
+          "blocks": [
+            { "type": "h", "text": "Made-to-order and customised products" },
+            {
+              "type": "p",
+              "text": "Many NO FORM pieces are made to order. Production timelines vary depending on the design, materials, finishes and complexity of each piece."
+            },
+            {
+              "type": "p",
+              "text": "An estimated production timeframe will be communicated to the customer before the order is confirmed."
+            },
+            {
+              "type": "p",
+              "text": "Full payment is required before production begins. Production will commence once payment has been received and all product specifications and customisation details have been approved."
+            },
+            {
+              "type": "p",
+              "text": "Please note that custom-made pieces may require additional time to ensure that every detail meets our quality standards."
+            },
+            { "type": "h", "text": "Ready-made products" },
+            {
+              "type": "p",
+              "text": "For products available in stock, our team will communicate the expected preparation and dispatch timeframe at the time of purchase."
+            }
+          ]
         },
         {
-          "title": "Inspection",
-          "body": "Inspect pieces on delivery. Note any damage on the courier's receipt and write to the studio within 48 hours with photographs."
+          "title": "3. Delivery Charges",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Delivery charges are calculated individually based on the destination of the order."
+            },
+            { "type": "p", "text": "The final delivery cost may depend on:" },
+            {
+              "type": "ul",
+              "items": [
+                "Delivery location and destination country.",
+                "Product dimensions and weight.",
+                "Packaging requirements.",
+                "Shipping method.",
+                "Special handling requirements."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The applicable delivery charge will be communicated to the customer before the order is finalised."
+            },
+            {
+              "type": "p",
+              "text": "International orders may be subject to additional customs duties, import taxes and clearance fees imposed by the destination country. Unless otherwise agreed in writing, these charges are the responsibility of the customer."
+            }
+          ]
         },
         {
-          "title": "Returns",
-          "body": "In-studio pieces may be returned within {days} days in their original condition. Return delivery is at the customer's cost unless the piece arrived damaged. Made-to-order pieces are final sale."
+          "title": "4. Delivery Timeframes",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Delivery timeframes depend on the product, production requirements, destination and selected shipping method."
+            },
+            {
+              "type": "p",
+              "text": "For made-to-order products, the estimated production timeframe will be communicated separately from the shipping timeframe."
+            },
+            {
+              "type": "p",
+              "text": "Once an order is completed and ready for dispatch, our team will contact the customer with the delivery arrangements and an estimated arrival timeframe."
+            },
+            {
+              "type": "p",
+              "text": "International shipments may take additional time due to customs procedures and local transportation requirements."
+            }
+          ]
+        },
+        {
+          "title": "5. Delivery Arrangements",
+          "blocks": [
+            { "type": "p", "text": "Our team will coordinate delivery arrangements with the customer in advance." },
+            { "type": "p", "text": "Customers are kindly requested to ensure that:" },
+            {
+              "type": "ul",
+              "items": [
+                "The delivery address and contact details are accurate.",
+                "Someone is available to receive the order at the agreed time.",
+                "The furniture can be accessed through entrances, staircases, elevators and doorways.",
+                "Any special access or installation requirements are communicated before dispatch."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Any additional arrangements required due to restricted access or difficult delivery conditions should be discussed with our team beforehand."
+            }
+          ]
+        },
+        {
+          "title": "6. Installation & Assembly",
+          "blocks": [
+            { "type": "p", "text": "Certain NO FORM products may require assembly or installation." },
+            {
+              "type": "p",
+              "text": "Where required and available, installation arrangements can be coordinated with the customer. Any applicable installation fees or additional service charges will be communicated in advance."
+            },
+            {
+              "type": "p",
+              "text": "For international orders, installation availability will depend on the destination and local service arrangements."
+            }
+          ]
+        },
+        {
+          "title": "7. Inspection Upon Delivery",
+          "blocks": [
+            { "type": "p", "text": "We take great care in preparing and packaging every order." },
+            { "type": "p", "text": "Upon receiving your order, we kindly ask that you inspect the product and its condition." },
+            {
+              "type": "p",
+              "text": "If you notice any visible damage, defects or discrepancies, please notify the delivery team where possible and contact NO FORM promptly, preferably with supporting photographs."
+            },
+            {
+              "type": "p",
+              "text": "Our team will review the issue and work with you towards an appropriate resolution."
+            }
+          ]
+        },
+        {
+          "title": "8. Delivery Delays",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "While we make every effort to meet the estimated delivery timeframe, unforeseen circumstances may occasionally affect production or transportation schedules."
+            },
+            {
+              "type": "p",
+              "text": "These may include manufacturing delays, transportation disruptions, customs clearance or other circumstances outside our control."
+            },
+            {
+              "type": "p",
+              "text": "Should a delay occur, our team will communicate the situation and provide an updated estimated timeframe."
+            },
+            {
+              "type": "p",
+              "text": "We appreciate your understanding and will always aim to keep you informed throughout the process."
+            }
+          ]
+        },
+        {
+          "title": "9. International Shipping & Customs",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "International shipments are subject to the import regulations and customs procedures of the destination country."
+            },
+            {
+              "type": "p",
+              "text": "Customers are responsible for providing accurate delivery information and ensuring that any applicable import requirements are met."
+            },
+            {
+              "type": "p",
+              "text": "Customs duties, import taxes, brokerage fees and other destination-related charges are the responsibility of the customer unless otherwise agreed in writing."
+            }
+          ]
+        },
+        {
+          "title": "10. Contact Us",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "For delivery enquiries, international shipping arrangements or order updates, please contact our team:"
+            },
+            { "type": "p", "text": "NO FORM" },
+            {
+              "type": "links",
+              "items": [
+                {
+                  "label": "Website",
+                  "href": "https://noformm.vercel.app/en/products",
+                  "text": "https://noformm.vercel.app/en/products"
+                },
+                {
+                  "label": "Instagram",
+                  "href": "https://instagram.com/noform.eg",
+                  "text": "@noform.eg"
+                },
+                {
+                  "label": "Email",
+                  "href": "mailto:info@noformfurniture.com",
+                  "text": "info@noformfurniture.com"
+                }
+              ]
+            }
+          ]
         }
+      ],
+      "closing": [
+        "Thank you for choosing NO FORM and allowing us to bring our designs into your space.",
+        "NO FORM — Furniture as Art."
       ]
+    },
+    "refunds": {
+      "title": "Refunds & cancellations.",
+      "updated": "Last updated",
+      "lede": [
+        "At NO FORM, every piece is thoughtfully designed and carefully produced. We want every customer to feel confident when placing an order, and we are committed to providing a transparent and fair purchasing experience.",
+        "This policy explains how cancellations, returns, exchanges and refunds are handled for both ready-made and made-to-order products."
+      ],
+      "sections": [
+        {
+          "title": "1. Order Confirmation & Payment",
+          "blocks": [
+            { "type": "p", "text": "Full payment is required before production begins." },
+            {
+              "type": "p",
+              "text": "An order is considered confirmed once payment has been received and the customer has approved the relevant product details, including dimensions, materials, finishes and any requested customisations."
+            },
+            {
+              "type": "p",
+              "text": "Customers are encouraged to review their order details carefully before confirming, particularly for customised pieces."
+            }
+          ]
+        },
+        {
+          "title": "2. Order Cancellations",
+          "blocks": [
+            { "type": "h", "text": "Before production begins" },
+            { "type": "p", "text": "If you wish to cancel an order, please contact our team as soon as possible." },
+            {
+              "type": "p",
+              "text": "Cancellation requests received before production has started will be reviewed, and eligible refunds will be arranged in accordance with applicable consumer protection laws and the agreed order terms."
+            },
+            { "type": "h", "text": "After production has started" },
+            {
+              "type": "p",
+              "text": "For products manufactured according to individual customer specifications, cancellation requests made after production has commenced may not be accepted simply because the customer has changed their mind."
+            },
+            {
+              "type": "p",
+              "text": "This is because materials may have been prepared, work may have begun and the piece may have been manufactured specifically for the customer."
+            },
+            {
+              "type": "p",
+              "text": "This does not affect any statutory rights relating to defective products, products that do not conform to the agreed specifications, or other rights provided by applicable law."
+            }
+          ]
+        },
+        {
+          "title": "3. Custom & Made-to-Order Products",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Many NO FORM pieces are made to order, with certain products allowing customers to select specific dimensions, materials, colours and finishes."
+            },
+            {
+              "type": "p",
+              "text": "For products manufactured to individual customer specifications, the statutory change-of-mind return and withdrawal exceptions may apply where the product has been correctly manufactured in accordance with the approved specifications."
+            },
+            {
+              "type": "p",
+              "text": "Before production begins, customers will be asked to confirm their selected specifications."
+            },
+            {
+              "type": "p",
+              "text": "Once approved, changes to the design, dimensions, materials or finishes may not be possible without additional costs or an adjustment to the production timeline."
+            },
+            {
+              "type": "p",
+              "text": "If a product is defective or does not match the specifications agreed upon, please contact us so that we can resolve the matter in accordance with applicable law."
+            }
+          ]
+        },
+        {
+          "title": "4. Returns & Exchanges",
+          "blocks": [
+            { "type": "h", "text": "Standard products" },
+            {
+              "type": "p",
+              "text": "Eligible standard products may be returned or exchanged in accordance with applicable consumer protection laws."
+            },
+            {
+              "type": "p",
+              "text": "For purchases covered by Egyptian Consumer Protection Law, customers generally have a 14-day period from receipt to exercise the applicable return or exchange right without providing a reason, subject to the statutory exceptions."
+            },
+            { "type": "h", "text": "Customised products" },
+            {
+              "type": "p",
+              "text": "Products manufactured according to special specifications provided by the customer may be excluded from change-of-mind returns where they conform to the approved specifications."
+            },
+            {
+              "type": "p",
+              "text": "These exceptions do not remove the customer's rights in relation to defective or non-conforming products."
+            }
+          ]
+        },
+        {
+          "title": "5. Damaged, Defective or Incorrect Products",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "At NO FORM, we take great care to ensure that every piece meets our quality standards before leaving our workshop."
+            },
+            {
+              "type": "p",
+              "text": "If your order arrives damaged, defective or different from the specifications agreed upon, please contact us as soon as possible."
+            },
+            { "type": "p", "text": "We kindly ask that you provide:" },
+            {
+              "type": "ul",
+              "items": [
+                "Your order number.",
+                "A description of the issue.",
+                "Clear photographs or videos showing the problem, where applicable."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Under Egyptian Consumer Protection Law, consumers generally have the right to request a return, replacement or refund for defective or non-conforming goods within 30 days of receipt, subject to the applicable legal provisions."
+            },
+            {
+              "type": "p",
+              "text": "Our team will assess the issue and coordinate an appropriate resolution in accordance with your statutory rights."
+            }
+          ]
+        },
+        {
+          "title": "6. Refunds",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Where a refund is approved or required under applicable law, the amount will be returned using the original payment method unless another method is agreed upon or legally required."
+            },
+            {
+              "type": "p",
+              "text": "Refund processing times may vary depending on the payment provider and banking institution."
+            },
+            { "type": "p", "text": "Any refund will be processed within the timeframe required by applicable law." },
+            {
+              "type": "p",
+              "text": "Where a product is returned due to a defect, damage or failure to meet the agreed specifications, applicable return and delivery costs will be handled in accordance with consumer protection requirements."
+            }
+          ]
+        },
+        {
+          "title": "7. Delivery Delays & Cancellations",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "We make every effort to complete and deliver orders within the estimated timeframe communicated at the time of purchase."
+            },
+            {
+              "type": "p",
+              "text": "If an order is delayed, our team will inform the customer and provide an updated estimated delivery date."
+            },
+            {
+              "type": "p",
+              "text": "If delivery is delayed beyond the agreed timeframe, customers may have cancellation and refund rights under applicable consumer protection laws."
+            },
+            {
+              "type": "p",
+              "text": "We encourage customers to contact our team so that we can review the situation and find an appropriate resolution."
+            }
+          ]
+        },
+        {
+          "title": "8. International Orders",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "International orders are subject to the applicable consumer protection laws and regulations of the relevant jurisdictions."
+            },
+            {
+              "type": "p",
+              "text": "Customs duties, import taxes and clearance charges are generally the responsibility of the customer, as outlined in our Delivery & Shipping Policy."
+            },
+            {
+              "type": "p",
+              "text": "For international returns, customers should contact NO FORM before arranging shipment so that the appropriate return procedure and shipping arrangements can be discussed."
+            },
+            {
+              "type": "p",
+              "text": "Nothing in this policy is intended to limit any mandatory consumer rights applicable to an international purchase."
+            }
+          ]
+        },
+        {
+          "title": "9. How to Request a Cancellation or Refund",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "To submit a cancellation, return or refund request, please contact our team through one of the following channels:"
+            },
+            { "type": "p", "text": "NO FORM" },
+            {
+              "type": "links",
+              "items": [
+                {
+                  "label": "Instagram",
+                  "href": "https://instagram.com/noform.eg",
+                  "text": "@noform.eg"
+                },
+                {
+                  "label": "Email",
+                  "href": "mailto:info@noformfurniture.com",
+                  "text": "info@noformfurniture.com"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Please include your order number and a brief explanation of your request."
+            },
+            {
+              "type": "p",
+              "text": "Our team will review your request and guide you through the next steps."
+            }
+          ]
+        },
+        {
+          "title": "10. Our Commitment",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "We want every NO FORM customer to be happy with their purchase and confident in the quality of the piece they receive."
+            },
+            {
+              "type": "p",
+              "text": "If something isn't right, we encourage you to reach out. We will always aim to handle concerns professionally, fairly and with care."
+            }
+          ]
+        }
+      ],
+      "closing": ["NO FORM — Furniture as Art."]
     }
   },
   "footer": {
@@ -632,7 +1068,8 @@
     "legal": "Legal",
     "privacy": "Privacy",
     "terms": "Terms of sale",
-    "shipping": "Delivery & returns",
+    "shipping": "Delivery & shipping",
+    "refunds": "Refunds & cancellations",
     "designer": "Meet our designer",
     "styling": "Styling",
     "trackOrder": "Track an order",

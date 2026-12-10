@@ -1,18 +1,33 @@
 import { getTranslations } from "next-intl/server";
 import { getSettings } from "@/lib/settings";
 
-const UPDATED = "2026-09-13";
+const UPDATED = "2026-12-10";
+
+type LegalLink = { label: string; href: string; text: string };
+type LegalBlock =
+  | { type: "p"; text: string }
+  | { type: "h"; text: string }
+  | { type: "ul"; items: string[] }
+  | { type: "links"; items: LegalLink[] };
+
+type LegalSection = {
+  title: string;
+  body?: string;
+  blocks?: LegalBlock[];
+};
 
 export async function LegalPage({
   locale,
   section,
 }: {
   locale: string;
-  section: "privacy" | "terms" | "shipping";
+  section: "privacy" | "terms" | "shipping" | "refunds";
 }) {
   const t = await getTranslations(`legal.${section}`);
   const settings = await getSettings();
-  const sections = t.raw("sections") as { title: string; body: string }[];
+  const sections = t.raw("sections") as LegalSection[];
+  const lede = t.has("lede") ? (t.raw("lede") as string[]) : [];
+  const closing = t.has("closing") ? (t.raw("closing") as string[]) : [];
   const updated = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "long" }).format(
     new Date(UPDATED),
   );
@@ -21,6 +36,7 @@ export async function LegalPage({
     depositPercent: String(settings.depositPercent),
     balancePercent: String(100 - settings.depositPercent),
     depositHoldHours: String(settings.depositHoldHours || 48),
+    email: settings.studioEmail,
   };
   const fill = (body: string) => body.replace(/\{(\w+)\}/g, (match, key: string) => vars[key] ?? match);
 
@@ -32,14 +48,67 @@ export async function LegalPage({
         <p className="mt-4 text-sm text-hardwood">
           {t("updated")} · {updated}
         </p>
-        <div className="mt-16 space-y-12">
+        {lede.length ? (
+          <div className="mt-16 space-y-4">
+            {lede.map((line) => (
+              <p key={line} className="text-lg leading-relaxed text-hardwood">
+                {fill(line)}
+              </p>
+            ))}
+          </div>
+        ) : null}
+        <div className={lede.length ? "mt-16 space-y-12" : "mt-16 space-y-12"}>
           {sections.map((item) => (
             <section key={item.title}>
               <h2 className="font-serif text-3xl">{item.title}</h2>
-              <p className="mt-4 text-lg leading-relaxed text-hardwood">
-                {fill(item.body)}
-              </p>
+              {item.body ? <p className="mt-4 text-lg leading-relaxed text-hardwood">{fill(item.body)}</p> : null}
+              {item.blocks?.map((block, index) => {
+                if (block.type === "h") {
+                  return (
+                    <h3 key={index} className="mt-8 font-serif text-2xl">
+                      {fill(block.text)}
+                    </h3>
+                  );
+                }
+                if (block.type === "ul") {
+                  return (
+                    <ul key={index} className="mt-4 list-disc space-y-2 ps-6 text-lg leading-relaxed text-hardwood">
+                      {block.items.map((line) => (
+                        <li key={line}>{fill(line)}</li>
+                      ))}
+                    </ul>
+                  );
+                }
+                if (block.type === "links") {
+                  return (
+                    <ul key={index} className="mt-4 space-y-2 text-lg leading-relaxed text-hardwood">
+                      {block.items.map((link) => (
+                        <li key={link.href}>
+                          {link.label}:{" "}
+                          <a
+                            href={fill(link.href)}
+                            className="draw-underline"
+                            {...(link.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                          >
+                            {fill(link.text)}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                }
+                return (
+                  <p key={index} className="mt-4 text-lg leading-relaxed text-hardwood">
+                    {fill(block.text)}
+                  </p>
+                );
+              })}
             </section>
+          ))}
+          {closing.map((line) => (
+            <p key={line} className="text-lg leading-relaxed text-hardwood">
+              {fill(line)}
+            </p>
           ))}
           <section>
             <p className="text-hardwood">

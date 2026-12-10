@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const settings = await getSettings();
   const base = settings.siteUrl.replace(/\/$/, "");
   const products = await getAllProducts();
-  const statics = ["", "/collections", "/products", "/about", "/styling", "/designer", "/privacy", "/terms", "/shipping-returns", "/orders/lookup"];
+  const statics = ["", "/collections", "/products", "/about", "/styling", "/designer", "/privacy", "/terms", "/shipping-returns", "/refunds", "/orders/lookup"];
   const entries: MetadataRoute.Sitemap = [];
 
   const withLocales = (path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]) => {

@@ -77,6 +77,12 @@ html[dir="rtl"] .label {
   letter-spacing: 0.12em;
 }
 
+html[dir="rtl"] footer .label {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .editorial-title {
   @apply font-serif font-normal leading-[0.95] tracking-tight;
   font-size: clamp(2.75rem, 8vw, 7.5rem);

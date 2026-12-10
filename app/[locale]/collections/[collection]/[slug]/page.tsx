@@ -203,9 +203,13 @@ export default async function ProductPage({
             locale={locale}
           />
           <p className="mt-6 text-sm text-ivory/55">
-            {pt("delivery", { days: settings.returnsWindowDays })}{" "}
+            {pt("delivery")}{" "}
             <Link href="/shipping-returns" className="draw-underline">
               {pt("deliveryLink")}
+            </Link>
+            {" · "}
+            <Link href="/refunds" className="draw-underline">
+              {pt("refundsLink")}
             </Link>
           </p>
           <Link

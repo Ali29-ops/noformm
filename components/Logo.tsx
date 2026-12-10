@@ -6,17 +6,11 @@ type LogoProps = {
 
 export function Mark({ className = "h-8 w-8" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 48 48"
-      className={className}
-      aria-hidden
-      fill="currentColor"
-    >
-      <rect x="3" y="5" width="8" height="38" />
-      <polygon points="11,5 22,30 22,38 11,13" />
-      <rect x="22" y="5" width="8" height="38" />
-      <rect x="30" y="5" width="15" height="7" />
-      <rect x="30" y="20" width="11" height="6" />
+    <svg viewBox="0 0 398 418" className={className} aria-hidden fill="currentColor">
+      <polygon points="0,1 186,126 186,234 94,168 94,418 0,418" />
+      <rect x="186" y="0" width="90" height="418" />
+      <rect x="276" y="0" width="122" height="86" />
+      <rect x="276" y="151" width="112" height="83" />
     </svg>
   );
 }
@@ -29,13 +23,13 @@ export function Logo({
   const color = inverted ? "text-ivory" : "text-charcoal";
 
   if (variant === "mark") {
-    return <Mark className={`${color} ${className} h-7 w-7`} />;
+    return <Mark className={`${color} ${className} h-8 w-auto`} />;
   }
 
   if (variant === "secondary") {
     return (
       <div className={`flex items-center gap-3 ${color} ${className}`}>
-        <Mark className="h-8 w-8 shrink-0" />
+        <Mark className="h-10 w-auto shrink-0" />
         <div className="leading-none">
           <div className="font-sans text-lg font-semibold tracking-[0.18em]">
             NO
@@ -50,7 +44,7 @@ export function Logo({
 
   return (
     <div className={`flex items-center gap-3 ${color} ${className}`}>
-      <Mark className="h-8 w-8 shrink-0" />
+      <Mark className="h-9 w-auto shrink-0" />
       <div className="leading-none">
         <div className="font-sans text-sm font-semibold tracking-[0.22em] md:text-base">
           NO FORM

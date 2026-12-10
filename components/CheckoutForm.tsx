@@ -299,10 +299,20 @@ export function CheckoutForm({
         <label className="flex items-start gap-3 text-sm leading-relaxed">
           <input type="checkbox" name="acceptTerms" required className="mt-1 h-4 w-4" />
           <span>
-            {t("acceptTerms")}{" "}
+            {t("acceptLead")}{" "}
             <Link href="/terms" className="draw-underline" target="_blank">
-              →
+              {t("termsLink")}
             </Link>
+            {", "}
+            <Link href="/shipping-returns" className="draw-underline" target="_blank">
+              {t("shippingLink")}
+            </Link>
+            {", "}
+            {t("and")}{" "}
+            <Link href="/refunds" className="draw-underline" target="_blank">
+              {t("refundsLink")}
+            </Link>
+            .
           </span>
         </label>
 

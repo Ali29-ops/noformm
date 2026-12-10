@@ -69,10 +69,12 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-200 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-200 ${
           overlay
             ? "border-b border-transparent bg-transparent"
-            : "border-b border-hardwood/25 bg-ivory"
+            : scrolled
+              ? "border-b border-hardwood/15 bg-ivory/40 backdrop-blur-sm"
+              : "border-b border-hardwood/25 bg-ivory"
         } ${open ? "md:block hidden" : ""}`}
         onMouseEnter={() => setBarHover(true)}
         onMouseLeave={() => setBarHover(false)}

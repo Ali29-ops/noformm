@@ -252,9 +252,23 @@ async function ensureShippingRates(db: Db) {
   }
 }
 
+async function replacePlaceholderSetting(db: Db, key: string, from: string, to: string) {
+  const [row] = await db.select().from(schema.settings).where(eq(schema.settings.key, key));
+  if (!row || row.value !== from) return;
+  await db
+    .update(schema.settings)
+    .set({ value: to, updatedAt: new Date().toISOString() })
+    .where(eq(schema.settings.key, key));
+}
+
 export async function seedDatabase(db: Db) {
   const legacy = await importLegacyJson(db);
   await ensureCatalogProducts(db, legacy);
   await ensureAdmin(db);
   await ensureShippingRates(db);
+  await replacePlaceholderSetting(db, "studioEmail", "studio@noform.design", "info@noformfurniture.com");
+  await replacePlaceholderSetting(db, "orderNotifyEmail", "studio@noform.design", "info@noformfurniture.com");
+  await replacePlaceholderSetting(db, "studioAddressEn", "Cairo, Egypt", "Online for now");
+  await replacePlaceholderSetting(db, "studioAddressAr", "القاهرة، مصر", "أونلاين حالياً");
+  await replacePlaceholderSetting(db, "instagram", "", "noform.eg");
 }
