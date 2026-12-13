@@ -27,6 +27,7 @@ export async function createCustomer(input: {
   email: string;
   phone: string;
   city: string;
+  dateOfBirth: string;
   password: string;
   locale: string;
 }) {
@@ -41,6 +42,7 @@ export async function createCustomer(input: {
       email,
       phone: input.phone.trim(),
       city: input.city.trim(),
+      dateOfBirth: input.dateOfBirth,
       locale: input.locale,
       salt,
       passwordHash: hash,
@@ -53,7 +55,7 @@ export async function createCustomer(input: {
 
 export async function updateCustomerProfile(
   id: string,
-  patch: Partial<Pick<CustomerRow, "name" | "phone" | "city" | "locale" | "marketingOptIn" | "notes">>,
+  patch: Partial<Pick<CustomerRow, "name" | "phone" | "city" | "locale" | "dateOfBirth" | "marketingOptIn" | "notes">>,
 ) {
   const db = await getDb();
   await db.update(customers).set({ ...patch, updatedAt: nowIso() }).where(eq(customers.id, id));

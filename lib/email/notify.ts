@@ -12,6 +12,7 @@ import {
   studioNewOrderEmail,
   welcomeEmail,
   cartReminderEmail,
+  birthdayCouponEmail,
 } from "./templates";
 
 async function safe(fn: () => Promise<unknown>) {
@@ -94,6 +95,19 @@ export async function notifyCartReminder(
   const cartUrl = `${settings.siteUrl}/${locale}/cart`;
   const mail = cartReminderEmail(locale, name, lines, cartUrl, settings);
   await sendEmail({ to, ...mail, template: "cart-reminder", relatedType: "cart", relatedId: visitor });
+}
+
+export async function notifyBirthdayCoupon(
+  locale: "en" | "ar",
+  to: string,
+  name: string,
+  code: string,
+  percent: number,
+  expiresOn: string,
+) {
+  const settings = await getSettings();
+  const mail = birthdayCouponEmail(locale, name, code, percent, expiresOn, settings);
+  await sendEmail({ to, ...mail, template: "birthday-coupon", relatedType: "coupon", relatedId: code });
 }
 
 export async function notifyWelcome(locale: "en" | "ar", to: string, name: string) {

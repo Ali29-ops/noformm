@@ -32,7 +32,7 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
         <PageTitle
           kicker={`Joined ${formatDate(customer.createdAt, false)}`}
           title={customer.name}
-          lede={`${customer.email}${customer.phone ? ` · ${customer.phone}` : ""}${customer.city ? ` · ${customer.city}` : ""} · ${customer.locale.toUpperCase()}`}
+          lede={`${customer.email}${customer.phone ? ` · ${customer.phone}` : ""}${customer.city ? ` · ${customer.city}` : ""}${customer.dateOfBirth ? ` · Born ${customer.dateOfBirth}` : ""} · ${customer.locale.toUpperCase()}`}
         />
       </div>
 

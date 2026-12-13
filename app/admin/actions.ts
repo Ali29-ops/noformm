@@ -31,8 +31,8 @@ import {
   updateOrderMeta,
 } from "@/lib/repo/orders";
 import { updateEnquiry } from "@/lib/repo/enquiries";
-import { createCoupon, deleteCoupon, updateCoupon } from "@/lib/repo/coupons";
-import { updateCustomerProfile } from "@/lib/repo/customers";
+import { createCoupon, deleteCoupon, getCouponByCode, updateCoupon } from "@/lib/repo/coupons";
+import { getCustomerById, updateCustomerProfile } from "@/lib/repo/customers";
 import { getSettings, saveSettings, type StoreSettings } from "@/lib/settings";
 import {
   bostaSizes,
@@ -43,7 +43,7 @@ import {
 } from "@/lib/shipping/bosta";
 import { applyBostaState } from "@/lib/shipping/bosta-sync";
 import { attemptDelivery } from "@/lib/email/send";
-import { notifyOrderPlaced, notifyOrderStatus, notifyPaymentReceived } from "@/lib/email/notify";
+import { notifyBirthdayCoupon, notifyOrderPlaced, notifyOrderStatus, notifyPaymentReceived } from "@/lib/email/notify";
 import { audit } from "@/lib/repo/audit";
 import { getDb } from "@/lib/db";
 import { shippingRates, type OrderStatus, type PaymentKind, type PaymentRecordMethod } from "@/lib/db/schema";
@@ -163,9 +163,36 @@ export async function deleteAdminAction(formData: FormData) {
 
 /* ---------------- products ---------------- */
 
+function readPrices(formData: FormData) {
+  const regular = num(formData, "price") ?? 0;
+  const raw = str(formData, "discountPercent");
+  if (!raw || regular <= 0) return { price: regular, compareAtPrice: null as number | null };
+  const pct = Number(raw);
+  if (!Number.isFinite(pct) || pct < 0 || pct >= 100) {
+    throw new Error("Discount must be a percent from 0 up to 99, or left empty.");
+  }
+  if (pct === 0) return { price: regular, compareAtPrice: null as number | null };
+  const price = Math.round(regular * (1 - pct / 100) * 100) / 100;
+  return { price, compareAtPrice: regular };
+}
+
+function galleryImages(formData: FormData, current: string[] | null) {
+  const uploaded = formData.getAll("galleryPhotoDraft").map((id) => productPhotoPrefix + id);
+  const urls = collectImageUrls(str(formData, "imageUrls"));
+  const fresh = [...uploaded, ...urls];
+  if (!current || formData.get("galleryManaged") !== "1") return fresh;
+  const allowed = new Set(current);
+  const ordered = formData
+    .getAll("imageOrder")
+    .map((value) => String(value))
+    .filter((src, index, all) => allowed.has(src) && all.indexOf(src) === index);
+  return [...ordered, ...fresh];
+}
+
 function readProductInput(formData: FormData, images: string[]): ProductInput {
   const collection = str(formData, "collection") as CollectionId;
   if (!collectionIds.includes(collection)) throw new Error("Choose a collection.");
+  const prices = readPrices(formData);
   return {
     collection,
     name: str(formData, "name"),
@@ -178,8 +205,8 @@ function readProductInput(formData: FormData, images: string[]): ProductInput {
     materialSwatches: parseSwatches(str(formData, "materialSwatches")),
     images,
     sku: str(formData, "sku"),
-    price: num(formData, "price") ?? 0,
-    compareAtPrice: num(formData, "compareAtPrice"),
+    price: prices.price,
+    compareAtPrice: prices.compareAtPrice,
     onHand: num(formData, "onHand") ?? 0,
     madeToOrder: bool(formData, "madeToOrder"),
     readyToShip: bool(formData, "readyToShip"),
@@ -262,9 +289,7 @@ export async function addProductAction(formData: FormData) {
   if (await getProductBySlug(slug, { includeInactive: true })) {
     throw new Error("A product with this name already exists.");
   }
-  const urls = collectImageUrls(str(formData, "imageUrls"));
-  const uploaded = formData.getAll("galleryPhotoDraft").map((id) => productPhotoPrefix + id);
-  const input = readProductInput(formData, [...uploaded, ...urls]);
+  const input = readProductInput(formData, galleryImages(formData, null));
   if (!input.sku) input.sku = await nextSku(input.collection);
   try {
     await createProduct(slug, input, uploadedProductPhotos(formData, input, admin.id));
@@ -283,13 +308,7 @@ export async function updateProductAction(formData: FormData) {
   const slug = str(formData, "slug");
   const current = await getProductBySlug(slug, { includeInactive: true });
   if (!current) throw new Error("Product not found.");
-  const kept = formData
-    .getAll("keep")
-    .map((value) => String(value))
-    .filter((src) => current.images.includes(src));
-  const urls = collectImageUrls(str(formData, "imageUrls"));
-  const uploaded = formData.getAll("galleryPhotoDraft").map((id) => productPhotoPrefix + id);
-  const input = readProductInput(formData, [...kept, ...uploaded, ...urls]);
+  const input = readProductInput(formData, galleryImages(formData, current.images));
   if (!input.sku) input.sku = await nextSku(input.collection);
   let updated;
   try {
@@ -543,6 +562,53 @@ export async function deleteCouponAction(formData: FormData) {
   await deleteCoupon(id);
   await audit(admin.email, "coupon.delete", "coupon", id);
   revalidatePath("/admin/coupons");
+}
+
+function birthdayCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(4));
+  let block = "";
+  for (const byte of bytes) block += alphabet[byte % alphabet.length];
+  return `BDAY-${block}`;
+}
+
+export async function sendBirthdayCouponAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const customer = await getCustomerById(str(formData, "customerId"));
+  if (!customer?.dateOfBirth) throw new Error("This account has no birthday.");
+  const percent = num(formData, "percent");
+  const days = num(formData, "days");
+  if (percent === null || percent < 1 || percent > 90) throw new Error("Discount must be between 1 and 90 percent.");
+  if (days === null || days < 1 || days > 365) throw new Error("Choose how many days the coupon stays valid.");
+  let code = birthdayCode();
+  for (let attempt = 0; attempt < 5 && (await getCouponByCode(code)); attempt += 1) code = birthdayCode();
+  if (await getCouponByCode(code)) throw new Error("Could not create a unique code. Try again.");
+  const expires = new Date();
+  expires.setDate(expires.getDate() + Math.floor(days));
+  expires.setHours(23, 59, 59, 0);
+  await createCoupon({
+    code,
+    type: "percent",
+    value: percent,
+    minSubtotal: 0,
+    maxUses: 1,
+    startsAt: new Date().toISOString(),
+    expiresAt: expires.toISOString(),
+    active: true,
+    note: `Birthday · ${customer.name}`,
+  });
+  const locale = customer.locale === "ar" ? "ar" : "en";
+  const expiresOn = expires.toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  await notifyBirthdayCoupon(locale, customer.email, customer.name, code, percent, expiresOn);
+  await audit(admin.email, "coupon.birthday", "customer", customer.id, { code, percent });
+  revalidatePath("/admin/birthdays");
+  revalidatePath("/admin/coupons");
+  revalidatePath("/admin/mail");
+  redirect(`/admin/birthdays?sent=${encodeURIComponent(customer.email)}&code=${encodeURIComponent(code)}`);
 }
 
 /* ---------------- settings ---------------- */

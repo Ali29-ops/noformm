@@ -4,16 +4,19 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
+import { SaleStamp } from "@/components/SalePrice";
 
 export function ObjectViewer({
   images,
   name,
   featured = null,
+  sale = null,
 }: {
   images: readonly string[];
   name: string;
   /** Full product photo for the selected swatch. Replaces the gallery while set. */
   featured?: string | null;
+  sale?: { sale: string; off: string } | null;
 }) {
   const t = useTranslations("showroom");
   const picture = useTranslations("product");
@@ -96,6 +99,7 @@ export function ObjectViewer({
               sizes="(max-width: 768px) 100vw, 55vw"
             />
           </button>
+          {sale ? <SaleStamp sale={sale.sale} off={sale.off} /> : null}
         </div>
         {frames.length > 1 ? (
           <>

@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { listCustomers } from "@/lib/repo/customers";
 import { getSettings } from "@/lib/settings";
 import { formatMoney } from "@/lib/money";
+import { formatBirthday } from "@/lib/birthday";
 import { PageTitle, formatDate } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
             <tr className="label border-b border-hardwood/25">
               <th className="py-3 font-normal">Name</th>
               <th className="py-3 font-normal">Contact</th>
+              <th className="py-3 font-normal">Birthday</th>
               <th className="py-3 font-normal">Joined</th>
               <th className="py-3 font-normal">Last sign in</th>
               <th className="py-3 text-end font-normal">Orders</th>
@@ -54,6 +56,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                   {customer.email}
                   {customer.phone ? <span className="block">{customer.phone}</span> : null}
                 </td>
+                <td className="py-4 text-hardwood">{customer.dateOfBirth ? formatBirthday(customer.dateOfBirth) : "—"}</td>
                 <td className="py-4 text-hardwood">{formatDate(customer.createdAt, false)}</td>
                 <td className="py-4 text-hardwood">{formatDate(customer.lastLoginAt, false)}</td>
                 <td className="py-4 text-end">{orderCount}</td>
@@ -62,7 +65,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
             ))}
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-hardwood">
+                <td colSpan={7} className="py-8 text-hardwood">
                   No customers match.
                 </td>
               </tr>

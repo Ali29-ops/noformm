@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getCatalogBoard } from "@/lib/live-catalog";
 import { getSettings } from "@/lib/settings";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, salePercent } from "@/lib/money";
 import { productCopy } from "@/lib/product-copy";
 import { toggleProductActiveAction, updateOnHandAction } from "../actions";
 import { PageTitle } from "@/components/admin/ui";
@@ -71,7 +71,11 @@ export default async function AdminProductsPage({
               </div>
               <p className="md:col-span-2">
                 {formatMoney(item.price, settings.currency, "en")}
-                {item.compareAtPrice ? <span className="block text-xs text-hardwood line-through">{formatMoney(item.compareAtPrice, settings.currency, "en")}</span> : null}
+                {item.compareAtPrice && item.compareAtPrice > item.price ? (
+                  <span className="mt-1 block text-xs font-bold text-red-800">
+                    −{salePercent(item.price, item.compareAtPrice)}% · was {formatMoney(item.compareAtPrice, settings.currency, "en")}
+                  </span>
+                ) : null}
               </p>
               <form action={updateOnHandAction} className="flex items-end gap-3 md:col-span-3">
                 <input type="hidden" name="slug" value={item.slug} />

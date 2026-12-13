@@ -74,7 +74,7 @@ export default async function AccountPage({
         </section>
 
         <AccountPanels
-          profile={{ name: session.name, phone: session.phone, city: session.city }}
+          profile={{ name: session.name, phone: session.phone, city: session.city, dateOfBirth: session.dateOfBirth }}
           addresses={addresses}
         />
       </div>

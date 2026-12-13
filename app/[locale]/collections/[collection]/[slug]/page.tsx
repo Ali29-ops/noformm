@@ -14,7 +14,8 @@ import { dimsFor } from "@/lib/product-facts";
 import { resolveColors, resolveMaterials } from "@/lib/product-options";
 import { getLiveAdjacent, getLiveProduct } from "@/lib/live-catalog";
 import { productCopy } from "@/lib/product-copy";
-import { formatMoney } from "@/lib/money";
+import { salePercent } from "@/lib/money";
+import { SalePrice } from "@/components/SalePrice";
 import { getSettings } from "@/lib/settings";
 import type { Locale } from "@/i18n/routing";
 
@@ -98,6 +99,7 @@ export default async function ProductPage({
         : pt("inStock");
 
   const priceOnRequest = product.price === 0 && product.available < 1;
+  const percent = salePercent(product.price, product.compareAtPrice);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -153,13 +155,20 @@ export default async function ProductPage({
           </p>
           <h1 className="mt-5 font-serif text-5xl leading-tight md:text-6xl">{copy.name}</h1>
           <p className="mt-8 text-lg leading-relaxed text-ivory/75">{copy.description}</p>
-          <p className="mt-8 flex items-baseline gap-4 font-serif text-2xl">
-            {priceOnRequest ? common("priceOnRequest") : formatMoney(product.price, settings.currency, locale)}
-            {product.compareAtPrice && product.compareAtPrice > product.price ? (
-              <span className="text-lg text-ivory/45 line-through">
-                {formatMoney(product.compareAtPrice, settings.currency, locale)}
-              </span>
-            ) : null}
+          <p className="mt-8 font-serif text-2xl">
+            {priceOnRequest ? (
+              common("priceOnRequest")
+            ) : (
+              <SalePrice
+                price={product.price}
+                compareAt={product.compareAtPrice}
+                currency={settings.currency}
+                locale={locale}
+                tone="ivory"
+                was={pt("was")}
+                off={percent ? pt("off", { percent }) : ""}
+              />
+            )}
           </p>
           <p className="label mt-2 text-ivory/55">{availability}</p>
 
@@ -222,7 +231,11 @@ export default async function ProductPage({
         </aside>
 
         <div className="order-1 md:order-2 md:col-span-5">
-          <ProductHero images={product.images} name={copy.name} />
+          <ProductHero
+            images={product.images}
+            name={copy.name}
+            sale={percent ? { sale: pt("sale"), off: pt("off", { percent }) } : null}
+          />
         </div>
       </div>
 

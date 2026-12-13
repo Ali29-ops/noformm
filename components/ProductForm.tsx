@@ -8,7 +8,20 @@ import { preparePhotoUpload } from "@/lib/prepare-photo-upload";
 import { colorLegendKey, materialLegendKey, resolveColors, resolveMaterials, type SwatchOption } from "@/lib/product-options";
 import { productPhotoAccept, productPhotoPrefix } from "@/lib/product-photo-upload";
 import en from "@/messages/en.json";
+import { formatMoney } from "@/lib/money";
 import type { LiveProduct } from "@/lib/repo/products";
+
+function regularAndDiscount(product?: LiveProduct) {
+  const compare = product?.compareAtPrice;
+  const price = product?.price ?? 2400;
+  if (compare && compare > price) {
+    return {
+      regular: String(compare),
+      percent: String(Math.round((1 - price / compare) * 100)),
+    };
+  }
+  return { regular: String(price), percent: "" };
+}
 
 export function ProductForm({
   mode,
@@ -29,6 +42,19 @@ export function ProductForm({
   const [progress, setProgress] = useState("");
   const [fileCount, setFileCount] = useState(0);
   const [madeToOrder, setMadeToOrder] = useState(product?.madeToOrder ?? false);
+  const seeded = regularAndDiscount(product);
+  const [regularPrice, setRegularPrice] = useState(seeded.regular);
+  const [discountPct, setDiscountPct] = useState(seeded.percent);
+  const regularValue = Number(regularPrice);
+  const discountValue = discountPct.trim() === "" ? 0 : Number(discountPct);
+  const salePreview =
+    Number.isFinite(regularValue) &&
+    regularValue > 0 &&
+    Number.isFinite(discountValue) &&
+    discountValue > 0 &&
+    discountValue < 100
+      ? Math.round(regularValue * (1 - discountValue / 100) * 100) / 100
+      : null;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -146,11 +172,32 @@ export function ProductForm({
         <div className="grid gap-6 md:grid-cols-4">
           <label className="block">
             <span className="label">Price {currency}</span>
-            <input name="price" type="number" min={0} step="0.01" required defaultValue={product?.price ?? 2400} className={inputCls} />
+            <input
+              name="price"
+              type="number"
+              min={0}
+              step="0.01"
+              required
+              value={regularPrice}
+              onChange={(event) => setRegularPrice(event.target.value)}
+              className={inputCls}
+            />
+            <p className="mt-2 text-sm text-hardwood">Full price before any discount. This is what the customer pays when the discount is empty.</p>
           </label>
           <label className="block">
-            <span className="label">Compare-at price</span>
-            <input name="compareAtPrice" type="number" min={0} step="0.01" defaultValue={product?.compareAtPrice ?? ""} className={inputCls} />
+            <span className="label">Discount %</span>
+            <input
+              name="discountPercent"
+              type="number"
+              min={0}
+              max={99}
+              step="1"
+              value={discountPct}
+              onChange={(event) => setDiscountPct(event.target.value)}
+              placeholder="0"
+              className={inputCls}
+            />
+            <p className="mt-2 text-sm text-hardwood">Leave empty for no sale. The product page shows the new price, a blurred original, and a red percentage label.</p>
           </label>
           <label className="block">
             <span className="label">On hand</span>
@@ -162,6 +209,13 @@ export function ProductForm({
             <input name="leadTimeDays" type="number" min={0} defaultValue={product?.leadTimeDays ?? ""} className={inputCls} />
           </label>
         </div>
+        {salePreview != null ? (
+          <p className="mt-4 text-sm text-charcoal">
+            Sale price {formatMoney(salePreview, currency, "en")}
+            <span className="price-was mx-2 text-hardwood">{formatMoney(regularValue, currency, "en")}</span>
+            <span className="border border-red-800 px-1.5 py-0.5 text-[10px] font-bold text-red-800">−{Math.round(discountValue)}%</span>
+          </p>
+        ) : null}
         <div className="mt-6 flex flex-wrap gap-8">
           <label className="flex items-center gap-3 text-sm">
             <input type="checkbox" name="madeToOrder" defaultChecked={product?.madeToOrder ?? false} onChange={(e) => setMadeToOrder(e.target.checked)} className="h-4 w-4" />
@@ -225,26 +279,14 @@ export function ProductForm({
           <label className="block">
             <span className="label">Upload photos</span>
             <input name="images" type="file" accept={productPhotoAccept} multiple className={inputCls} onChange={(event) => setFileCount(event.currentTarget.files?.length ?? 0)} />
-            <p className="mt-2 text-sm text-hardwood">{fileCount > 0 ? `${fileCount} selected.` : "Select as many as you need, in one go."}</p>
+            <p className="mt-2 text-sm text-hardwood">
+              {fileCount > 0
+                ? `${fileCount} selected. They are added after the current photos. The first photo is the main image on All Products.`
+                : "Select as many as you need. The first photo is the main image on All Products."}
+            </p>
           </label>
         </div>
-        {product?.images.length ? (
-          <fieldset className="mt-8">
-            <legend className="label">Current photos — untick to remove</legend>
-            <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-              {product.images.map((src) => (
-                <li key={src} className="border border-hardwood/25 p-2">
-                  {/* native img so remote URLs preview without next/image config */}
-                  <img src={src} alt="" className="aspect-[4/5] w-full object-cover" />
-                  <label className="mt-2 flex items-center gap-2 text-sm">
-                    <input type="checkbox" name="keep" value={src} defaultChecked />
-                    Keep
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-        ) : null}
+        {product?.images.length ? <GalleryOrder images={product.images} /> : null}
       </Section>
 
       {error ? <p role="alert" className="text-sm text-burgundy">{error}</p> : null}
@@ -371,6 +413,78 @@ function SwatchEditor({
         Add option
       </button>
     </div>
+  );
+}
+
+function GalleryOrder({ images }: { images: string[] }) {
+  const [items, setItems] = useState(images);
+
+  function move(index: number, direction: -1 | 1) {
+    setItems((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      const [row] = next.splice(index, 1);
+      next.splice(target, 0, row);
+      return next;
+    });
+  }
+
+  function makeMain(index: number) {
+    setItems((prev) => {
+      const next = [...prev];
+      const [row] = next.splice(index, 1);
+      next.unshift(row);
+      return next;
+    });
+  }
+
+  return (
+    <fieldset className="mt-8">
+      <legend className="label">Photo order</legend>
+      <p className="mt-2 max-w-2xl text-sm text-hardwood">
+        The first photo is the main image on All Products and the first photo on the product page. Use Earlier and Later to set the order visitors see.
+      </p>
+      <input type="hidden" name="galleryManaged" value="1" />
+      <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+        {items.map((src, index) => (
+          <li key={`${src}-${index}`} className="border border-hardwood/25 p-2">
+            <input type="hidden" name="imageOrder" value={src} />
+            {/* native img so stored and remote URLs preview without next/image config */}
+            <img src={src} alt="" className="aspect-[4/5] w-full object-cover" />
+            <p className="mt-2 text-xs text-hardwood">{index + 1}</p>
+            {index === 0 ? (
+              <p className="mt-1 text-xs font-semibold text-red-800">Main photo</p>
+            ) : (
+              <button type="button" onClick={() => makeMain(index)} className="mt-1 text-left text-xs text-charcoal">
+                Set as main
+              </button>
+            )}
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={index === 0}
+                onClick={() => move(index, -1)}
+                className="border border-hardwood/40 px-2 py-1 text-xs disabled:opacity-30"
+              >
+                Earlier
+              </button>
+              <button
+                type="button"
+                disabled={index === items.length - 1}
+                onClick={() => move(index, 1)}
+                className="border border-hardwood/40 px-2 py-1 text-xs disabled:opacity-30"
+              >
+                Later
+              </button>
+              <button type="button" onClick={() => setItems((prev) => prev.filter((_, i) => i !== index))} className="text-xs text-burgundy">
+                Remove
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </fieldset>
   );
 }
 

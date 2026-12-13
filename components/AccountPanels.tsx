@@ -40,7 +40,7 @@ export function AccountPanels({
   profile,
   addresses,
 }: {
-  profile: { name: string; phone: string; city: string };
+  profile: { name: string; phone: string; city: string; dateOfBirth: string | null };
   addresses: AddressRow[];
 }) {
   const t = useTranslations("account");
@@ -226,6 +226,10 @@ export function AccountPanels({
           <label className="block">
             <span className="label">{shop("city")}</span>
             <input name="city" defaultValue={profile.city} className="mt-2" />
+          </label>
+          <label className="block">
+            <span className="label">{t("dob")}</span>
+            <input name="dateOfBirth" type="date" defaultValue={profile.dateOfBirth ?? ""} className="mt-2" />
           </label>
           {profileForm.status.error ? <p className="text-sm text-burgundy">{profileForm.status.error}</p> : null}
           {profileForm.status.ok ? <p className="text-sm text-sage">{profileForm.status.ok}</p> : null}

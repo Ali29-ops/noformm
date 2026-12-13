@@ -244,6 +244,23 @@ export function cartReminderEmail(
   return { subject: title, html: layout(locale, title, body, settings), text };
 }
 
+export function birthdayCouponEmail(
+  locale: Locale,
+  name: string,
+  code: string,
+  percent: number,
+  expiresOn: string,
+  settings: StoreSettings,
+) {
+  const title = locale === "ar" ? "هدية عيد ميلادك" : "A birthday gift from the studio";
+  const body =
+    locale === "ar"
+      ? `<p>${esc(name)}، كل عام وأنت بخير.</p><p>خصم <strong>${percent}٪</strong> على طلبك القادم. أدخل الرمز عند الدفع:</p><p style="font-family:Helvetica,Arial,sans-serif;font-size:22px;letter-spacing:0.12em;">${esc(code)}</p><p style="color:#78675C;">صالح حتى ${esc(expiresOn)}، لاستخدام واحد.</p><p><a href="${settings.siteUrl}/${locale}/products" style="color:#1E201F;">تسوّق القطع</a></p>`
+      : `<p>${esc(name)}, wishing you a happy birthday.</p><p><strong>${percent}% off</strong> your next order. Enter this code at checkout:</p><p style="font-family:Helvetica,Arial,sans-serif;font-size:22px;letter-spacing:0.12em;">${esc(code)}</p><p style="color:#78675C;">Valid until ${esc(expiresOn)}, for one use.</p><p><a href="${settings.siteUrl}/${locale}/products" style="color:#1E201F;">View the pieces</a></p>`;
+  const text = `${title}\n${code}\n${percent}% off until ${expiresOn}`;
+  return { subject: title, html: layout(locale, title, body, settings), text };
+}
+
 export function welcomeEmail(locale: Locale, name: string, settings: StoreSettings) {
   const title = locale === "ar" ? "مرحباً بك في NO FORM" : "Welcome to NO FORM";
   const body = `<p>${

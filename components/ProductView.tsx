@@ -26,10 +26,18 @@ export function useMaterialView() {
   return useContext(MaterialViewContext);
 }
 
-export function ProductHero({ images, name }: { images: readonly string[]; name: string }) {
+export function ProductHero({
+  images,
+  name,
+  sale,
+}: {
+  images: readonly string[];
+  name: string;
+  sale?: { sale: string; off: string } | null;
+}) {
   const materialView = useMaterialView();
   if (images.length === 0 && !materialView?.view) {
     return <div className="object-stage relative aspect-[4/5] bg-[#1c1a18]" />;
   }
-  return <ObjectViewer images={images} name={name} featured={materialView?.view ?? null} />;
+  return <ObjectViewer images={images} name={name} featured={materialView?.view ?? null} sale={sale} />;
 }

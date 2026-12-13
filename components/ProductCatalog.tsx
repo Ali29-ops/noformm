@@ -5,7 +5,8 @@ import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { collectionIds, type CollectionId } from "@/lib/catalog";
-import { formatMoney } from "@/lib/money";
+import { salePercent } from "@/lib/money";
+import { SalePrice, SaleStamp } from "@/components/SalePrice";
 
 export type CatalogQuery = {
   collection: string;
@@ -227,6 +228,7 @@ export function ProductCatalog({
               : item.available < 1
                 ? common("soldOut")
                 : t("inStock");
+            const percent = salePercent(item.price, item.compareAtPrice);
             return (
               <li key={item.slug}>
                 <Link href={`/collections/${item.collection}/${item.slug}`} className="group block">
@@ -241,6 +243,7 @@ export function ProductCatalog({
                         className="object-cover img-zoom"
                       />
                     ) : null}
+                    {percent > 0 ? <SaleStamp sale={t("sale")} off={t("off", { percent })} /> : null}
                     {item.readyToShip && (
                       <span className="pointer-events-none absolute right-3 top-3 z-10 rotate-[-4deg] border-2 border-red-800 bg-ivory px-2 py-1 text-center font-sans text-[10px] font-bold uppercase leading-tight tracking-wide text-red-800 md:right-4 md:top-4 md:text-xs">
                         {t.has("readyToShip") ? t("readyToShip") : locale === "ar" ? "جاهز للشحن" : "Ready to ship"}
@@ -249,13 +252,20 @@ export function ProductCatalog({
                   </div>
                   <p className="label mt-5">{tc(`${item.collection}.name`)}</p>
                   <h2 className="mt-2 font-serif text-2xl leading-snug md:text-3xl">{item.name}</h2>
-                  <p className="mt-3 flex items-baseline gap-3 font-serif text-lg">
-                    {item.price === 0 && item.available < 1 ? common("priceOnRequest") : formatMoney(item.price, currency, locale)}
-                    {item.compareAtPrice && item.compareAtPrice > item.price ? (
-                      <span className="text-base text-hardwood line-through">
-                        {formatMoney(item.compareAtPrice, currency, locale)}
-                      </span>
-                    ) : null}
+                  <p className="mt-3 font-serif text-lg">
+                    {item.price === 0 && item.available < 1 ? (
+                      common("priceOnRequest")
+                    ) : (
+                      <SalePrice
+                        price={item.price}
+                        compareAt={item.compareAtPrice}
+                        currency={currency}
+                        locale={locale}
+                        tone="ink"
+                        was={t("was")}
+                        off={percent ? t("off", { percent }) : ""}
+                      />
+                    )}
                   </p>
                   <p className="mt-1 text-sm text-hardwood">{status}</p>
                 </Link>

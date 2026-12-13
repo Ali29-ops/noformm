@@ -75,7 +75,7 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
             : scrolled
               ? "border-b border-hardwood/15 bg-ivory/40 backdrop-blur-sm"
               : "border-b border-hardwood/25 bg-ivory"
-        } ${open ? "md:block hidden" : ""}`}
+        } ${open ? "lg:block hidden" : ""}`}
         onMouseEnter={() => setBarHover(true)}
         onMouseLeave={() => setBarHover(false)}
       >
@@ -84,7 +84,14 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
             <Logo inverted={overlay} />
           </Link>
 
-          <nav className="hidden items-center gap-8 lg:gap-10 md:flex" aria-label={t("menu")}>
+          <nav className="hidden items-center gap-5 xl:gap-8 lg:flex" aria-label={t("menu")}>
+            <Link
+              href="/products"
+              className={linkClass}
+              aria-current={pathname === "/products" ? "page" : undefined}
+            >
+              {t("allProducts")}
+            </Link>
             <CollectionsMenu catalog={catalog} onOpenChange={setMegaOpen} />
             <Link href="/about" className={linkClass}>
               {t("about")}
@@ -102,7 +109,7 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
             </Suspense>
           </nav>
 
-          <div className="flex items-center gap-5 md:hidden">
+          <div className="flex items-center gap-5 lg:hidden">
             <CartLink label={t("cart")} />
             <button
               type="button"
@@ -125,7 +132,7 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
       {open ? (
         <div
           id="site-menu"
-          className="fixed inset-0 z-[60] flex h-[100dvh] max-h-[100dvh] flex-col bg-ivory text-charcoal md:hidden"
+          className="fixed inset-0 z-[60] flex h-[100dvh] max-h-[100dvh] flex-col bg-ivory text-charcoal lg:hidden"
         >
           <div className="flex shrink-0 items-center justify-between px-6 py-4">
             {shopOpen ? (
@@ -163,20 +170,10 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
           >
             {shopOpen ? (
               <>
-                <div className="mb-6 flex flex-col gap-3">
-                  <Link
-                    href="/products"
-                    className="inline-flex min-h-12 items-center justify-between border border-hardwood/50 px-4 font-sans text-[11px] uppercase tracking-label"
-                    onClick={() => pathname === "/products" && closeMenu()}
-                  >
-                    {t("allProducts")}
-                    <span aria-hidden className="text-base leading-none rtl:rotate-180">
-                      →
-                    </span>
-                  </Link>
+                <div className="mb-6">
                   <Link
                     href="/collections"
-                    className="inline-flex min-h-12 items-center justify-between border border-charcoal bg-charcoal px-4 font-sans text-[11px] uppercase tracking-label text-ivory"
+                    className="inline-flex min-h-12 w-full items-center justify-between border border-charcoal bg-charcoal px-4 font-sans text-[11px] uppercase tracking-label text-ivory"
                     onClick={() => pathname === "/collections" && closeMenu()}
                   >
                     {t("showroom")}
@@ -213,6 +210,13 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
               <>
                 <Link href="/" className={itemClass} onClick={() => pathname === "/" && closeMenu()}>
                   {t("home")}
+                </Link>
+                <Link
+                  href="/products"
+                  className={itemClass}
+                  onClick={() => pathname === "/products" && closeMenu()}
+                >
+                  {t("allProducts")}
                 </Link>
                 <button type="button" className={itemClass} onClick={() => setShopOpen(true)}>
                   {t("showroom")}

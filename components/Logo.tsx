@@ -31,10 +31,10 @@ export function Logo({
       <div className={`flex items-center gap-3 ${color} ${className}`}>
         <Mark className="h-10 w-auto shrink-0" />
         <div className="leading-none">
-          <div className="font-sans text-lg font-semibold tracking-[0.18em]">
+          <div className="font-sans text-lg font-semibold tracking-[0.18em]" style={{ letterSpacing: "0.18em" }}>
             NO
           </div>
-          <div className="font-sans text-lg font-semibold tracking-[0.18em]">
+          <div className="font-sans text-lg font-semibold tracking-[0.18em]" style={{ letterSpacing: "0.18em" }}>
             FORM
           </div>
         </div>
@@ -45,12 +45,12 @@ export function Logo({
   return (
     <div className={`flex items-center gap-3 ${color} ${className}`}>
       <Mark className="h-9 w-auto shrink-0" />
-      <div className="leading-none">
-        <div className="font-sans text-sm font-semibold tracking-[0.22em] md:text-base">
+      <div className="text-center leading-none">
+        <div className="font-sans text-sm font-semibold tracking-[0.22em] md:text-base" style={{ letterSpacing: "0.22em", paddingLeft: "0.22em" }}>
           NO FORM
         </div>
-        <div className="mt-1 hidden font-sans text-[9px] uppercase tracking-label text-current/70 sm:block">
-          Furniture
+        <div className="mt-1 hidden font-sans text-[9px] uppercase tracking-label text-current/70 sm:block" style={{ letterSpacing: "0.28em", paddingLeft: "0.28em" }}>
+          FURNITURE
         </div>
       </div>
     </div>

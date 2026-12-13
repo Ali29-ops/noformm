@@ -27,6 +27,7 @@ import { customers } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { notifyPasswordReset, notifyWelcome } from "@/lib/email/notify";
 import { allowAttempt, rateLimit, rateLimitMessage } from "@/lib/rate-limit";
+import { ageOn, parseDob } from "@/lib/birthday";
 import { addressSchema, emailSchema, firstIssue, formToObject, registerSchema } from "@/lib/validation";
 
 type Locale = "en" | "ar";
@@ -44,7 +45,17 @@ export async function registerAction(formData: FormData) {
   const parsed = registerSchema.safeParse(formToObject(formData));
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const loc = await locale();
-  const customer = await createCustomer({ ...parsed.data, locale: loc });
+  const dateOfBirth = parseDob(parsed.data.dateOfBirth);
+  if (!dateOfBirth) return { error: "Enter a real date of birth." };
+  const customer = await createCustomer({
+    name: parsed.data.name,
+    email: parsed.data.email,
+    phone: parsed.data.phone,
+    city: parsed.data.city,
+    password: parsed.data.password,
+    dateOfBirth,
+    locale: loc,
+  });
   if (!customer) return { error: "An account with this email already exists. Try signing in." };
   await claimGuestOrders(customer.id, customer.email);
   await writeCustomerSession(customer);
@@ -123,10 +134,18 @@ export async function updateProfileAction(formData: FormData) {
   const session = await requireCustomer();
   const name = String(formData.get("name") ?? "").trim();
   if (name.length < 2) throw new Error("Name is required.");
+  const rawDob = String(formData.get("dateOfBirth") ?? "").trim();
+  let dateOfBirth: string | null = null;
+  if (rawDob) {
+    dateOfBirth = parseDob(rawDob);
+    const age = dateOfBirth ? ageOn(dateOfBirth) : null;
+    if (!dateOfBirth || age === null || age < 13 || age > 120) throw new Error("Enter a real date of birth.");
+  }
   await updateCustomerProfile(session.id, {
     name,
     phone: String(formData.get("phone") ?? "").trim(),
     city: String(formData.get("city") ?? "").trim(),
+    dateOfBirth,
     locale: await locale(),
   });
   revalidatePath("/[locale]/account", "page");

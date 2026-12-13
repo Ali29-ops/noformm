@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { registerAction, signInAction } from "@/app/auth-actions";
+import { ageOn, parseDob } from "@/lib/birthday";
 
 export function AuthForms({ next }: { next?: string }) {
   const t = useTranslations("account");
@@ -13,6 +14,8 @@ export function AuthForms({ next }: { next?: string }) {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [dob, setDob] = useState("");
+  const [age, setAge] = useState("");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,6 +93,36 @@ export function AuthForms({ next }: { next?: string }) {
                 {shop("city")} · {contact("optional")}
               </span>
               <input name="city" autoComplete="address-level2" className="mt-2" />
+            </label>
+            <label className="block">
+              <span className="label">{t("dob")}</span>
+              <input
+                name="dateOfBirth"
+                type="date"
+                required
+                value={dob}
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setDob(value);
+                  const years = parseDob(value) ? ageOn(value) : null;
+                  if (years !== null && years >= 0) setAge(String(years));
+                }}
+                className="mt-2"
+              />
+            </label>
+            <label className="block">
+              <span className="label">{t("age")}</span>
+              <input
+                name="age"
+                type="number"
+                required
+                min={13}
+                max={120}
+                value={age}
+                onChange={(event) => setAge(event.target.value)}
+                className="mt-2"
+              />
             </label>
           </>
         )}

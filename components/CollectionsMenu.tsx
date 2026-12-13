@@ -5,11 +5,6 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { NavCatalog } from "@/lib/nav-catalog";
 
-const pages = [
-  { href: "/products", key: "allProducts" as const },
-  { href: "/collections", key: "showroom" as const },
-];
-
 export function CollectionsMenu({
   catalog,
   onOpenChange,
@@ -24,7 +19,7 @@ export function CollectionsMenu({
   const rootRef = useRef<HTMLSpanElement>(null);
   const leaveTimer = useRef<number>(0);
   const menuId = useId();
-  const active = pathname === "/products" || pathname === "/collections" || pathname.startsWith("/collections/");
+  const active = pathname === "/collections" || pathname.startsWith("/collections/");
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
@@ -84,19 +79,17 @@ export function CollectionsMenu({
         }}
         onMouseLeave={scheduleLeave}
       >
-        <button
-          type="button"
+        <Link
+          href="/collections"
           className={`${linkClass} ${active ? "text-current" : ""}`}
           aria-expanded={open}
           aria-controls={menuId}
           aria-haspopup="true"
-          onClick={() => {
-            cancelLeave();
-            setOpen(true);
-          }}
+          aria-current={pathname === "/collections" ? "page" : undefined}
+          onClick={() => setOpen(false)}
         >
           {t("showroom")}
-        </button>
+        </Link>
       </span>
       {open ? (
         <div
@@ -108,33 +101,7 @@ export function CollectionsMenu({
           onMouseLeave={scheduleLeave}
         >
           <div className="border-t border-hardwood/20 bg-ivory text-charcoal shadow-[0_24px_48px_rgba(30,32,31,0.08)]">
-            <div className="mx-auto grid max-w-editorial grid-cols-2 gap-x-8 gap-y-10 px-6 py-10 sm:grid-cols-3 lg:grid-cols-5 lg:px-12 lg:py-12">
-              <div className="flex flex-col gap-3">
-                {pages.map((item) => {
-                  const here = pathname === item.href;
-                  const filled = item.key === "showroom";
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`inline-flex min-h-11 items-center justify-between gap-3 border px-4 font-sans text-[11px] uppercase tracking-label transition-colors ${
-                        filled
-                          ? here
-                            ? "border-charcoal bg-charcoal text-ivory"
-                            : "border-charcoal bg-charcoal text-ivory hover:bg-hardwood"
-                          : here
-                            ? "border-charcoal bg-ivory text-charcoal"
-                            : "border-hardwood/50 bg-ivory text-charcoal hover:border-charcoal"
-                      }`}
-                    >
-                      {t(item.key)}
-                      <span aria-hidden className="text-base leading-none rtl:rotate-180">
-                        →
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
+            <div className="mx-auto grid max-w-editorial grid-cols-2 gap-x-8 gap-y-10 px-6 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-12 lg:py-12">
               {catalog.columns.map((column) => (
                 <div key={column.id} className="flex flex-col gap-3">
                   <Link

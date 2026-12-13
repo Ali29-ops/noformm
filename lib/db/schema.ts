@@ -69,6 +69,7 @@ export const customers = sqliteTable("customers", {
   email: text("email").notNull().unique(),
   phone: text("phone").notNull().default(""),
   city: text("city").notNull().default(""),
+  dateOfBirth: text("date_of_birth"),
   locale: text("locale").notNull().default("en"),
   passwordHash: text("password_hash").notNull(),
   salt: text("salt").notNull(),

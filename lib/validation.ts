@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ageOn, parseDob } from "./birthday";
 import { governorateIds } from "./egypt";
 
 export const phoneSchema = z
@@ -36,13 +37,27 @@ export const checkoutSchema = addressSchema.extend({
   acceptTerms: z.literal(true, { message: "Please accept the terms." }),
 });
 
-export const registerSchema = z.object({
-  name: z.string().trim().min(2, "Name is required.").max(120),
-  email: emailSchema,
-  password: z.string().min(8, "Password must be at least 8 characters.").max(200),
-  phone: z.string().trim().max(20).optional().default(""),
-  city: z.string().trim().max(120).optional().default(""),
-});
+export const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "Name is required.").max(120),
+    email: emailSchema,
+    password: z.string().min(8, "Password must be at least 8 characters.").max(200),
+    phone: z.string().trim().max(20).optional().default(""),
+    city: z.string().trim().max(120).optional().default(""),
+    dateOfBirth: z.string().trim().min(1, "Date of birth is required."),
+    age: z.string().trim().min(1, "Age is required."),
+  })
+  .superRefine((value, ctx) => {
+    const dob = parseDob(value.dateOfBirth);
+    const age = dob ? ageOn(dob) : null;
+    const given = Number(value.age);
+    if (!dob || age === null || age < 13 || age > 120) {
+      ctx.addIssue({ code: "custom", message: "Enter a real date of birth." });
+    }
+    if (!Number.isInteger(given) || age === null || given !== age) {
+      ctx.addIssue({ code: "custom", message: "Age does not match this date of birth." });
+    }
+  });
 
 export const enquirySchema = z.object({
   name: z.string().trim().min(2, "Name is required.").max(120),

@@ -13,6 +13,7 @@ export type PublicCustomer = {
   email: string;
   phone: string;
   city: string;
+  dateOfBirth: string | null;
   locale: string;
 };
 
@@ -23,6 +24,7 @@ export function toPublicCustomer(customer: CustomerRow): PublicCustomer {
     email: customer.email,
     phone: customer.phone,
     city: customer.city,
+    dateOfBirth: customer.dateOfBirth,
     locale: customer.locale,
   };
 }

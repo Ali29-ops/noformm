@@ -10,17 +10,20 @@ import { PageTitle, PaymentBadge, Stat, StatusBadge, formatDate } from "@/compon
 import { emailTransportStatus } from "@/lib/email/send";
 import { cardPaymentsConfigured, shippingApiConfigured } from "@/lib/settings";
 import { demandBoard } from "@/lib/demand";
+import { daysUntilBirthday } from "@/lib/birthday";
+import { listCustomers } from "@/lib/repo/customers";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHomePage() {
   await requireAdmin();
   await expireStaleOrders();
-  const [orders, enquiries, settings, demand] = await Promise.all([
+  const [orders, enquiries, settings, demand, customers] = await Promise.all([
     listOrders(),
     listEnquiries(),
     getSettings(),
     demandBoard(30),
+    listCustomers(),
   ]);
   const low = await lowStockProducts(settings.lowStockThreshold);
   const money = (v: number) => formatMoney(v, settings.currency, "en");
@@ -32,6 +35,11 @@ export default async function AdminHomePage() {
   const toShip = orders.filter((o) => o.status === "confirmed" || o.status === "processing");
   const balanceDueOrders = live.filter((o) => o.status !== "pending" && o.total - o.amountPaid > 0.005);
   const newEnquiries = enquiries.filter((e) => e.status === "new");
+  const upcomingBirthdays = customers.filter(({ customer }) => {
+    if (!customer.dateOfBirth) return false;
+    const days = daysUntilBirthday(customer.dateOfBirth);
+    return days !== null && days <= 31;
+  });
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
@@ -50,11 +58,12 @@ export default async function AdminHomePage() {
     <div>
       <PageTitle title="Overview." lede={`${formatDate(new Date().toISOString(), false)} · ${orders.length} orders in total`} />
 
-      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
         <Stat label="Collected" value={money(revenue)} hint="Deposits + balances received" />
         <Stat label="Outstanding" value={money(pipeline)} hint="Still to collect on live orders" />
         <Stat label="This month" value={String(thisMonth.length)} hint={money(thisMonth.reduce((s, o) => s + o.total, 0))} />
         <Stat label="New enquiries" value={String(newEnquiries.length)} href="/admin/questionnaire" />
+        <Stat label="Birthdays soon" value={String(upcomingBirthdays.length)} hint="Within 31 days" href="/admin/birthdays" />
       </div>
 
       <div className="mt-6 grid gap-6 sm:grid-cols-3">

@@ -81,9 +81,22 @@ export async function Footer() {
           </Link>
         </div>
       </div>
-      <p className="mx-auto mt-16 max-w-editorial text-[11px] uppercase tracking-label text-hardwood">
-        © {new Date().getFullYear()} {t("rights")}
-      </p>
+      <div className="mx-auto mt-16 flex max-w-editorial flex-col gap-3 text-[11px] text-hardwood">
+        <p className={arabic ? "font-arabic" : "uppercase tracking-label"}>
+          © {new Date().getFullYear()} {t("rights")}
+        </p>
+        <p className={arabic ? "font-arabic tracking-normal" : "uppercase tracking-wide"}>
+          {t("developedBy")}{" "}
+          <a
+            href="https://www.instagram.com/codai_eg/"
+            className="draw-underline"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CODAI
+          </a>
+        </p>
+      </div>
     </footer>
   );
 }
