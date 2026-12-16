@@ -102,8 +102,9 @@ html[dir="rtl"] footer .label {
 }
 
 .price-was {
-  filter: blur(2px);
-  user-select: none;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
 }
 
 .editorial-title {

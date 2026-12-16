@@ -96,6 +96,9 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
             <Link href="/about" className={linkClass}>
               {t("about")}
             </Link>
+            <Link href="/contact" className={linkClass}>
+              {t("contact")}
+            </Link>
             <Link href="/styling" className={linkClass}>
               {t("styling")}
             </Link>
@@ -228,6 +231,13 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
                   onClick={() => pathname === "/about" && closeMenu()}
                 >
                   {t("about")}
+                </Link>
+                <Link
+                  href="/contact"
+                  className={itemClass}
+                  onClick={() => pathname === "/contact" && closeMenu()}
+                >
+                  {t("contact")}
                 </Link>
                 <Link
                   href="/styling"

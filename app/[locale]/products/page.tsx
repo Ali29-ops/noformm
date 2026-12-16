@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProductCatalog, type CatalogItem, type CatalogQuery } from "@/components/ProductCatalog";
 import { getLiveProducts } from "@/lib/live-catalog";
+import { categoryFor } from "@/lib/product-categories";
 import { productCopy } from "@/lib/product-copy";
 import { getSettings } from "@/lib/settings";
 import type { Locale } from "@/i18n/routing";
@@ -36,6 +37,7 @@ export default async function ProductsPage({
   const raw = await searchParams;
   const query: CatalogQuery = {
     collection: one(raw.collection),
+    category: one(raw.category),
     q: one(raw.q),
     avail: one(raw.avail),
     sort: one(raw.sort),
@@ -54,6 +56,7 @@ export default async function ProductsPage({
     return {
       slug: product.slug,
       collection: product.collection,
+      category: categoryFor(product.slug),
       name: copy.name,
       description: copy.description,
       image: product.images[0] ?? null,

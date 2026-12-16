@@ -22,16 +22,14 @@ export function SalePrice({
   if (!percent || compareAt == null) return <span>{current}</span>;
 
   const previous = formatMoney(compareAt, currency, locale);
-  const muted = tone === "ivory" ? "text-ivory/75" : "text-hardwood";
+  const crossed = tone === "ivory" ? "text-ivory decoration-ivory" : "text-charcoal decoration-charcoal";
 
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <span>{current}</span>
-      <span className={`price-was text-[0.8em] ${muted}`} aria-hidden>
+      <span className={`price-was text-[0.85em] ${crossed}`}>
+        <span className="sr-only">{was} </span>
         {previous}
-      </span>
-      <span className="sr-only">
-        {was} {previous}
       </span>
       <span className="border border-red-800 bg-ivory px-1.5 py-0.5 font-sans text-[10px] font-bold leading-none text-red-800">
         {off}

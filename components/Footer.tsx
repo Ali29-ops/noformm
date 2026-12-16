@@ -61,6 +61,9 @@ export async function Footer() {
           <Link href="/designer" className={linkClass}>
             {t("designer")}
           </Link>
+          <Link href="/contact" className={linkClass}>
+            {t("contact")}
+          </Link>
           <Link href="/orders/lookup" className={linkClass}>
             {t("trackOrder")}
           </Link>

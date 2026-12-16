@@ -5,11 +5,13 @@ import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { collectionIds, type CollectionId } from "@/lib/catalog";
+import { categoryIds, type ProductCategory } from "@/lib/product-categories";
 import { salePercent } from "@/lib/money";
 import { SalePrice, SaleStamp } from "@/components/SalePrice";
 
 export type CatalogQuery = {
   collection: string;
+  category: string;
   q: string;
   avail: string;
   sort: string;
@@ -20,6 +22,7 @@ export type CatalogQuery = {
 export type CatalogItem = {
   slug: string;
   collection: CollectionId;
+  category: ProductCategory;
   name: string;
   description: string;
   image: string | null;
@@ -60,6 +63,9 @@ export function ProductCatalog({
   const selected = parseList(query.collection).filter((id): id is CollectionId =>
     collectionIds.includes(id as CollectionId),
   );
+  const category = categoryIds.includes(query.category as ProductCategory)
+    ? (query.category as ProductCategory)
+    : "";
   const q = query.q;
   const avail = (query.avail || "") as AvailKey;
   const sort = (query.sort || "featured") as SortKey;
@@ -74,6 +80,7 @@ export function ProductCatalog({
   function setParam(key: string, value: string) {
     const next = new URLSearchParams();
     if (query.collection) next.set("collection", query.collection);
+    if (query.category) next.set("category", query.category);
     if (query.q) next.set("q", query.q);
     if (query.avail) next.set("avail", query.avail);
     if (query.sort) next.set("sort", query.sort);
@@ -86,6 +93,7 @@ export function ProductCatalog({
 
   function toggleCollection(id: CollectionId) {
     const next = new URLSearchParams();
+    if (query.category) next.set("category", query.category);
     if (query.q) next.set("q", query.q);
     if (query.avail) next.set("avail", query.avail);
     if (query.sort) next.set("sort", query.sort);
@@ -111,6 +119,7 @@ export function ProductCatalog({
 
     const list = items.filter((item) => {
       if (selected.length && !selected.includes(item.collection)) return false;
+      if (category && item.category !== category) return false;
       if (query) {
         const hay = `${item.name} ${item.description} ${item.collection}`.toLowerCase();
         if (!hay.includes(query)) return false;
@@ -128,9 +137,9 @@ export function ProductCatalog({
     else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
     else if (sort === "name") list.sort((a, b) => collator.compare(a.name, b.name));
     return list;
-  }, [items, selected, q, avail, sort, min, max, locale]);
+  }, [items, selected, category, q, avail, sort, min, max, locale]);
 
-  const hasFilters = Boolean(q || selected.length || avail || min || max || (sort && sort !== "featured"));
+  const hasFilters = Boolean(q || selected.length || category || avail || min || max || (sort && sort !== "featured"));
 
   const chip =
     "shrink-0 border px-2.5 py-1 font-sans text-[10px] uppercase tracking-label transition-colors";
@@ -150,6 +159,30 @@ export function ProductCatalog({
           aria-label={t("search")}
           className={`${field} w-52 shrink-0`}
         />
+        <div className="flex flex-wrap gap-1" role="group" aria-label={t("category")}>
+          <button
+            type="button"
+            onClick={() => setParam("category", "")}
+            aria-pressed={!category}
+            className={`${chip} ${!category ? "border-charcoal bg-charcoal text-ivory" : "border-hardwood/40 text-hardwood"}`}
+          >
+            {t("all")}
+          </button>
+          {categoryIds.map((id) => {
+            const on = category === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setParam("category", on ? "" : id)}
+                aria-pressed={on}
+                className={`${chip} ${on ? "border-charcoal bg-charcoal text-ivory" : "border-hardwood/40 text-hardwood"}`}
+              >
+                {t(`categories.${id}`)}
+              </button>
+            );
+          })}
+        </div>
         <div className="flex flex-wrap gap-1" role="group" aria-label={t("collection")}>
           {collectionIds.map((id) => {
             const on = selected.includes(id);

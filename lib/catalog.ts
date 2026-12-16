@@ -128,7 +128,8 @@ export const homeHero = images.campaign["at-home"];
 export const homeManifestoFilm = "/catalog/home/manifesto.mp4";
 export const homeTickerFilm = "/catalog/home/ticker.mp4";
 
-export const aboutCraft = "/catalog/about/craft.jpg";
+export const aboutCraft = "/catalog/about/craft-board.jpg";
+
 export const aboutRails = [
   "/catalog/about/rail-triangles.png",
   "/catalog/about/rail-tiles.jpg",
