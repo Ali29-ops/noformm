@@ -5,6 +5,9 @@ import { getLiveProducts } from "@/lib/live-catalog";
 import { categoryFor } from "@/lib/product-categories";
 import { productCopy } from "@/lib/product-copy";
 import { getSettings } from "@/lib/settings";
+import { formatMoney } from "@/lib/money";
+import { sizesFor } from "@/lib/product-sizes";
+import { resolveColors, resolveMaterials } from "@/lib/product-options";
 import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +56,16 @@ export default async function ProductsPage({
 
   const items: CatalogItem[] = products.map((product) => {
     const copy = productCopy(product, locale);
+    const color = resolveColors(product)[0];
+    const material = resolveMaterials(product)[0];
+    const optionName = (option?: { en: string; ar: string }) => (option ? (locale === "ar" ? option.ar : option.en) : "");
     return {
+      hoverImage: product.images[1] ?? null,
+      priceLabel: formatMoney(product.price, settings.currency, locale),
+      quickAdd: sizesFor(product.slug).length === 0 && product.price > 0,
+      defaultColor: color?.id,
+      defaultMaterial: material?.id,
+      variantLabel: [optionName(material), optionName(color)].filter(Boolean).join(" · "),
       slug: product.slug,
       collection: product.collection,
       category: categoryFor(product.slug),
@@ -73,7 +85,7 @@ export default async function ProductsPage({
       <header className="px-6 pb-5 md:px-12 md:pb-6">
         <p className="label">{t("kicker")}</p>
         <h1
-          className={`mt-3 max-w-4xl font-serif text-3xl md:text-4xl ${
+          className={`mt-3 max-w-4xl font-serif text-4xl md:text-5xl ${
             locale === "ar"
               ? "leading-[1.35] tracking-normal md:leading-[1.35]"
               : "leading-tight tracking-tight"

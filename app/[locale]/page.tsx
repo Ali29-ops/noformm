@@ -12,6 +12,10 @@ import { DeferredVideo } from "@/components/DeferredVideo";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { RevealObject } from "@/components/RevealObject";
 import { Ticker } from "@/components/Ticker";
+import { ProductCard, type ProductCardData } from "@/components/ProductCard";
+import { getLiveProducts } from "@/lib/live-catalog";
+import { productCopy } from "@/lib/product-copy";
+import { getSettings } from "@/lib/settings";
 
 export default async function HomePage({
   params,
@@ -26,6 +30,27 @@ export default async function HomePage({
   const common = await getTranslations("common");
   const tilesKeywords = tc.raw("tiles.keywords") as string[];
   const sphereKeywords = tc.raw("sphere.keywords") as string[];
+  const [pt, settings, products] = await Promise.all([
+    getTranslations("product"),
+    getSettings(),
+    getLiveProducts(),
+  ]);
+  // Lead with pieces a visitor can buy today: in stock first, then the rest, in the studio's own order.
+  const featured: ProductCardData[] = [...products]
+    .filter((product) => product.price > 0)
+    .sort((a, b) => Number(b.available > 0) - Number(a.available > 0))
+    .slice(0, 4)
+    .map((product) => ({
+      slug: product.slug,
+      collection: product.collection,
+      collectionName: tc(`${product.collection}.name`),
+      name: productCopy(product, locale).name,
+      image: product.images[0] ?? null,
+      hoverImage: product.images[1] ?? null,
+      price: product.price,
+      compareAtPrice: product.compareAtPrice,
+      status: product.madeToOrder ? pt("madeToOrder") : product.available < 1 ? common("soldOut") : pt("inStock"),
+    }));
 
   return (
     <>
@@ -38,11 +63,61 @@ export default async function HomePage({
         <div className="absolute inset-0 bg-charcoal/50" />
         <div className="relative z-10 flex h-full items-center justify-center px-6 text-center md:px-12">
           <div className="max-w-4xl">
-            <p className="editorial-title text-ivory">{t("manifestoA")}</p>
-            <p className="editorial-title mt-4 text-ivory/80">{t("manifestoB")}</p>
+            <h1 className="editorial-title text-ivory">
+              {t("manifestoA")}
+              <span className="mt-4 block text-ivory/80">{t("manifestoB")}</span>
+            </h1>
+            <div className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link
+                href="/products"
+                className="flex h-14 w-full items-center justify-center bg-ivory px-10 font-sans text-[12px] font-semibold uppercase tracking-label text-charcoal transition-colors hover:bg-white sm:w-auto"
+              >
+                {t("shopNow")}
+              </Link>
+              <Link
+                href="/collections"
+                className="flex h-14 w-full items-center justify-center border border-ivory/70 px-10 font-sans text-[12px] font-semibold uppercase tracking-label text-ivory transition-colors hover:bg-ivory hover:text-charcoal sm:w-auto"
+              >
+                {t("enterShowroom")}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
+
+      {featured.length > 0 ? (
+        <section className="px-6 pt-20 md:px-16 md:pt-28">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="label">{t("featuredKicker")}</p>
+              <h2 className="mt-3 font-serif text-5xl md:text-6xl">{t("featuredTitle")}</h2>
+            </div>
+            <Link
+              href="/products"
+              className="flex h-12 items-center border border-charcoal px-6 font-sans text-[11px] font-semibold uppercase tracking-label transition-colors hover:bg-charcoal hover:text-ivory"
+            >
+              {t("viewAll")} →
+            </Link>
+          </div>
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
+            {featured.map((item) => (
+              <li key={item.slug}>
+                <ProductCard
+                  item={item}
+                  currency={settings.currency}
+                  locale={locale}
+                  labels={{
+                    sale: pt("sale"),
+                    off: (value) => pt("off", { percent: value }),
+                    was: pt("was"),
+                    priceOnRequest: common("priceOnRequest"),
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="grid items-center gap-12 px-6 py-20 md:grid-cols-12 md:gap-12 md:px-16 md:py-28">
         <div className="md:col-span-5">
@@ -59,7 +134,7 @@ export default async function HomePage({
           </ul>
           <Link
             href={collectionEnterHref("tiles")}
-            className="mt-10 inline-block draw-underline font-sans text-[11px] uppercase tracking-label"
+            className="mt-10 inline-flex h-12 items-center border border-charcoal px-6 font-sans text-[11px] font-semibold uppercase tracking-label transition-colors hover:bg-charcoal hover:text-ivory"
           >
             {tc("tiles.cta")} →
           </Link>
@@ -97,7 +172,7 @@ export default async function HomePage({
           </ul>
           <Link
             href={collectionEnterHref("sphere")}
-            className="mt-10 inline-block draw-underline font-sans text-[11px] uppercase tracking-label"
+            className="mt-10 inline-flex h-12 items-center border border-charcoal px-6 font-sans text-[11px] font-semibold uppercase tracking-label transition-colors hover:bg-charcoal hover:text-ivory"
           >
             {common("enter")}
           </Link>

@@ -18,7 +18,8 @@
     "home": "الرئيسية",
     "back": "رجوع",
     "menu": "القائمة",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "search": "بحث"
   },
   "common": {
     "priceOnRequest": "السعر عند الاستفسار",
@@ -64,6 +65,11 @@
       "in-the-field": "في الحقل",
       "at-the-sea": "عند البحر"
     },
+    "shopNow": "تسوّق كل القطع",
+    "enterShowroom": "ادخل صالة العرض",
+    "featuredKicker": "من الاستوديو",
+    "featuredTitle": "قطع لتعيش معها.",
+    "viewAll": "شاهد كل القطع",
     "materialsKicker": "المادّية",
     "materialsTitle": "جوهر الشكل.",
     "captions": {
@@ -116,7 +122,13 @@
     "maxPrice": "أعلى سعر",
     "results": "{count, plural, zero {لا قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}",
     "empty": "لا قطع تطابق هذه التصفية.",
-    "clear": "مسح التصفية"
+    "clear": "مسح التصفية",
+    "filters": "التصفية",
+    "moreFilters": "التوفّر والسعر",
+    "price": "السعر",
+    "quickAdd": "إضافة سريعة",
+    "added": "أُضيفت",
+    "view": "عرض"
   },
   "collections": {
     "sphere": {
@@ -374,11 +386,32 @@
     "placeholder": "كلمات قليلة عن المكان، أو عن الشيء."
   },
   "shop": {
-    "cartTitle": "السلة.",
-    "cartLede": "قطع تُحفظ ليؤكّدها الاستوديو.",
-    "empty": "السلة فارغة.",
-    "continue": "تابع في المجموعات",
+    "cartTitle": "سلّتك",
+    "cartLede": "قطع محفوظة لك حتى إتمام الطلب.",
+    "empty": "سلّتك فارغة.",
+    "continue": "تابع التسوّق",
     "checkout": "إتمام الطلب",
+    "secureCheckout": "المتابعة لإتمام الطلب",
+    "addedTitle": "أُضيفت إلى سلّتك",
+    "viewCart": "عرض السلة",
+    "itemsInCart": "{count, plural, zero {لا قطع في سلّتك} one {قطعة واحدة في سلّتك} two {قطعتان في سلّتك} few {# قطع في سلّتك} many {# قطعة في سلّتك} other {# قطعة في سلّتك}}",
+    "deliveryAtCheckout": "يُحسب عند إتمام الطلب",
+    "estimatedTotal": "المجموع التقديري",
+    "stepCart": "السلة",
+    "stepDetails": "البيانات",
+    "stepConfirm": "التأكيد",
+    "trustSecure": "دفع آمن",
+    "trustDelivery": "توصيل لكل مصر",
+    "trustReturns": "إرجاع خلال {days} يوماً",
+    "trustDeposit": "{percent}٪ الآن والباقي عند التسليم",
+    "howPayment": "كيف يتم الدفع",
+    "payStep1": "أرسل طلبك — لا يُخصم أي مبلغ الآن.",
+    "payStepCall": "بمجرد استلام طلبك، سيتصل بك فريقنا لترتيب الدفع والتوصيل.",
+    "payStep2": "ادفع عربون {percent}٪ عبر إنستاباي أو تحويل بنكي. تصلك البيانات في بريد التأكيد.",
+    "payStep2Card": "ادفع عربون {percent}٪ بالبطاقة أو إنستاباي أو تحويل بنكي.",
+    "payStep3Delivery": "يتصل بك الاستوديو لترتيب التوصيل، ويُسدَّد الباقي عند التسليم.",
+    "payStep3Shipping": "يتصل بك الاستوديو لترتيب التوصيل، ويُسدَّد الباقي قبل الشحن.",
+    "deliveryChoose": "اختر محافظتك",
     "completeRoom": {
       "title": "أكمل الغرفة.",
       "add": "أضف",
@@ -388,7 +421,7 @@
       "prev": "السابق",
       "next": "التالي"
     },
-    "checkoutTitle": "إتمام الطلب.",
+    "checkoutTitle": "إتمام الطلب",
     "checkoutLede": "يُؤكَّد الطلب حين يستلم الاستوديو عربوناً بنسبة {percent}٪. ويُسدَّد الباقي عند التسليم.",
     "quantity": "العدد",
     "qtyMore": "أكثر",
@@ -401,6 +434,7 @@
     "place": "أرسل الطلب",
     "placed": "وصل الطلب.",
     "placedLede": "قطعك محفوظة لك. ادفع العربون أدناه وسيؤكّد الاستوديو الطلب.",
+    "afterCheckout": "سيتصل بك أحد من الاستوديو بعد إتمام الطلب. الدفع عن طريق إنستاباي.",
     "reference": "المرجع",
     "contactSection": "التواصل",
     "deliverySection": "عنوان التسليم",
@@ -411,7 +445,7 @@
     "discount": "الخصم",
     "tax": "الضريبة",
     "free": "مجاني",
-    "deliveryQuote": "يؤكّده الاستوديو",
+    "deliveryQuote": "يُؤكَّد هاتفياً قبل الدفع",
     "governorate": "المحافظة",
     "choose": "اختر",
     "area": "المنطقة / الحي",
@@ -569,7 +603,10 @@
     "chooseColor": "اختر لوناً",
     "chooseMaterial": "اختر خامة",
     "previousPicture": "الصورة السابقة",
-    "nextPicture": "الصورة التالية"
+    "nextPicture": "الصورة التالية",
+    "picture": "الصورة {index}",
+    "youMayAlsoLike": "قد يعجبك أيضاً",
+    "alsoKicker": "أكمل الغرفة"
   },
   "legal": {
     "privacy": {
@@ -1096,6 +1133,16 @@
     "styling": "التنسيق",
     "trackOrder": "تابع طلباً",
     "whatsapp": "واتساب",
-    "instagram": "إنستغرام"
+    "instagram": "إنستغرام",
+    "newsletterTitle": "رسائل من الاستوديو",
+    "newsletterLede": "قطع جديدة، معاينات خاصة وأخبار الاستوديو. نادراً، وبلا إزعاج.",
+    "newsletterEmail": "بريدك الإلكتروني",
+    "newsletterJoin": "اشترك",
+    "newsletterThanks": "شكراً — أنت الآن على القائمة.",
+    "weAccept": "نقبل",
+    "payInstapay": "إنستاباي",
+    "payBank": "تحويل بنكي",
+    "payCash": "الدفع عند الاستلام (الباقي)",
+    "chat": "تحدث معنا على واتساب"
   }
 }

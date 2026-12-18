@@ -123,10 +123,14 @@ export function orderPlacedEmail(order: Order, settings: StoreSettings) {
     locale === "ar"
       ? `شكراً ${esc(order.customerName)}. وصل طلبك وقطعك محفوظة لك. يُؤكَّد الطلب حين يستلم الاستوديو العربون.`
       : `Thank you, ${esc(order.customerName)}. Your order has been received and the pieces are held for you. It is confirmed once the studio receives the deposit.`;
-  const body = `<p>${intro}</p>${itemsTable(order, locale)}${depositBlock(order, locale, settings)}
+  const callNote =
+    locale === "ar"
+      ? "سيتصل بك أحد من الاستوديو بعد إتمام الطلب. الدفع عن طريق إنستاباي."
+      : "Someone from the studio will call you after checkout. Payment is by InstaPay.";
+  const body = `<p>${intro}</p><p>${callNote}</p>${itemsTable(order, locale)}${depositBlock(order, locale, settings)}
 <p style="font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;margin-top:24px;">${locale === "ar" ? "عنوان التسليم" : "Delivery address"}</p>${addressBlock(order, locale)}
 <p><a href="${orderLink(order, settings)}" style="color:#1E201F;">${locale === "ar" ? "تابع طلبك" : "Track your order"}</a></p>`;
-  return { subject: title, html: layout(locale, title, body, settings), text: `${title}\n${orderLink(order, settings)}` };
+  return { subject: title, html: layout(locale, title, body, settings), text: `${title}\n${callNote}\n${orderLink(order, settings)}` };
 }
 
 export function orderStatusEmail(order: Order, settings: StoreSettings) {

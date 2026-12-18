@@ -76,7 +76,7 @@ export function ObjectViewer({
 
   return (
     <>
-      <div className="relative">
+      <div className="relative mx-auto md:max-w-[calc((100svh-12rem)*0.8)]">
         <div
           className="object-stage group relative aspect-[4/5] w-full overflow-hidden bg-[#1c1a18]"
           onPointerDown={onPointerDown}
@@ -106,7 +106,7 @@ export function ObjectViewer({
             <button
               type="button"
               onClick={prev}
-              className="absolute start-3 top-1/2 z-10 -translate-y-1/2 bg-charcoal/55 px-3 py-2 font-sans text-[11px] uppercase tracking-label text-ivory hover:bg-charcoal/80"
+              className="absolute start-3 top-[calc(50%-2.5rem)] z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-charcoal/55 text-xl text-ivory backdrop-blur-sm hover:bg-charcoal/80"
               aria-label={picture("previousPicture")}
             >
               ‹
@@ -114,14 +114,35 @@ export function ObjectViewer({
             <button
               type="button"
               onClick={next}
-              className="absolute end-3 top-1/2 z-10 -translate-y-1/2 bg-charcoal/55 px-3 py-2 font-sans text-[11px] uppercase tracking-label text-ivory hover:bg-charcoal/80"
+              className="absolute end-3 top-[calc(50%-2.5rem)] z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-charcoal/55 text-xl text-ivory backdrop-blur-sm hover:bg-charcoal/80"
               aria-label={picture("nextPicture")}
             >
               ›
             </button>
-            <p className="label mt-4 text-center text-ivory/55">
-              {safeIndex + 1} {t("of")} {frames.length}
-            </p>
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist">
+              {frames.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === safeIndex}
+                  aria-label={picture("picture", { index: i + 1 })}
+                  onClick={() => setIndex(i)}
+                  className={`relative h-16 w-16 shrink-0 overflow-hidden border transition-opacity ${
+                    i === safeIndex ? "border-ivory opacity-100" : "border-transparent opacity-55 hover:opacity-90"
+                  }`}
+                >
+                  <Image
+                    src={src}
+                    unoptimized={!src.startsWith("/") || src.startsWith("//")}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </button>
+              ))}
+            </div>
           </>
         ) : null}
       </div>

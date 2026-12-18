@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ContactForm } from "@/components/ContactForm";
 import { getSettings, studioWhatsAppDigits } from "@/lib/settings";
 import type { Locale } from "@/i18n/routing";
 
@@ -68,14 +66,6 @@ export default async function DesignerPage({
             sizes="(min-width: 768px) 42vw, 100vw"
             className="object-cover object-[center_20%]"
           />
-        </div>
-      </div>
-      <div className="mx-auto mt-24 max-w-3xl">
-        <p className="label">{t("write")}</p>
-        <div className="mt-8">
-          <Suspense>
-            <ContactForm submitLabel={t("send")} placeholder={t("placeholder")} intent={t("intent")} />
-          </Suspense>
         </div>
       </div>
     </div>

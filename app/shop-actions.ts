@@ -16,7 +16,8 @@ import { notifyEnquiry, notifyOrderPlaced } from "@/lib/email/notify";
 import { getSettings, cardPaymentsConfigured } from "@/lib/settings";
 import { computeTotals, shippingFeeFor } from "@/lib/pricing";
 import { rateLimit } from "@/lib/rate-limit";
-import { checkoutSchema, enquirySchema, firstIssue, formToObject } from "@/lib/validation";
+import { checkoutSchema, emailSchema, enquirySchema, firstIssue, formToObject } from "@/lib/validation";
+import { subscribe } from "@/lib/repo/newsletter";
 import { recordShopEvent, saveOpenCart } from "@/lib/demand";
 
 async function writeCart(lines: CartLine[]) {
@@ -218,6 +219,20 @@ export async function submitEnquiryAction(formData: FormData) {
   await notifyEnquiry(enquiry);
   revalidatePath("/admin");
   revalidatePath("/admin/questionnaire");
+  return { ok: true as const };
+}
+
+export async function subscribeAction(formData: FormData) {
+  await rateLimit("newsletter", 5, 60);
+  if (String(formData.get("website") ?? "")) return { ok: true as const }; // honeypot
+  const parsed = emailSchema.safeParse(String(formData.get("email") ?? ""));
+  if (!parsed.success) throw new Error(firstIssue(parsed.error));
+  try {
+    await subscribe(parsed.data, await getLocale());
+  } catch (error) {
+    console.error("newsletter subscribe failed", error);
+    throw new Error("Could not subscribe right now. Please try again later.");
+  }
   return { ok: true as const };
 }
 

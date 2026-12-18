@@ -10,7 +10,15 @@ import { CheckoutForm, type CheckoutLine } from "@/components/CheckoutForm";
 import { RecordCheckout } from "@/components/RecordIntent";
 import { readCustomerSession } from "@/lib/customer-auth";
 import { cardPaymentsConfigured, getSettings } from "@/lib/settings";
+import { CheckoutSteps } from "@/components/CheckoutSteps";
 import type { Locale } from "@/i18n/routing";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: locale as Locale, namespace: "shop" });
+  return { title: t("checkoutTitle"), robots: { index: false } };
+}
 
 export default async function CheckoutPage({
   params,
@@ -56,13 +64,27 @@ export default async function CheckoutPage({
   });
 
   return (
-    <div className="px-6 pb-28 pt-32 md:px-12 md:pt-40">
-      <div className="mx-auto max-w-5xl">
-        <p className="label">NO FORM</p>
-        <h1 className="editorial-title mt-6">{t("checkoutTitle")}</h1>
-        <p className="mt-6 max-w-lg text-lg text-hardwood">{t("checkoutLede", { percent: settings.depositPercent })}</p>
+    <div className="px-6 pb-28 pt-28 md:px-12 md:pt-32">
+      <div className="mx-auto max-w-6xl">
+        <CheckoutSteps current={2} />
+        <h1 className="mt-8 font-serif text-5xl md:text-6xl">{t("checkoutTitle")}</h1>
+        <section className="mt-8 max-w-3xl border border-hardwood/25 bg-[#ece7dc] p-5 md:p-6" aria-labelledby="how-payment">
+          <h2 id="how-payment" className="font-sans text-[11px] font-semibold uppercase tracking-label">
+            {t("howPayment")}
+          </h2>
+          <ol className="mt-4 space-y-2.5 text-[15px] leading-relaxed">
+            {[t("payStep1"), t("payStepCall")].map((line, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-charcoal text-[11px] text-ivory">
+                  {i + 1}
+                </span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
         <RecordCheckout slugs={rows.map((row) => row.slug)} />
-        <div className="mt-16">
+        <div className="mt-12">
           <CheckoutForm
             defaults={
               session

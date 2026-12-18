@@ -15,6 +15,8 @@ import { readCustomerSession } from "@/lib/customer-auth";
 import { getNavCatalog } from "@/lib/nav-catalog";
 import { RoomRail } from "@/components/RoomRail";
 import { ShowroomLight } from "@/components/ShowroomLight";
+import { CartDrawer } from "@/components/CartDrawer";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import "../globals.css";
 
 const outfit = Outfit({
@@ -109,6 +111,9 @@ export default async function LocaleLayout({
           <RoomRail />
           <main>{children}</main>
           <Footer />
+          <CartDrawer />
+          <WhatsAppButton />
+
         </NextIntlClientProvider>
       </body>
     </html>

@@ -110,7 +110,7 @@ export function CheckoutForm({
   const showAddressFields = !selected;
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-16 md:grid-cols-[minmax(0,1fr)_20rem]">
+    <form onSubmit={onSubmit} className="grid gap-12 md:grid-cols-[minmax(0,1fr)_22rem] md:gap-16">
       <div className="max-w-xl space-y-12">
         {signedIn ? null : (
           <p className="text-sm text-hardwood">
@@ -320,13 +320,13 @@ export function CheckoutForm({
         <button
           type="submit"
           disabled={pending}
-          className="w-full border border-charcoal px-6 py-4 font-sans text-[11px] uppercase tracking-label disabled:opacity-40 sm:w-auto"
+          className="flex h-14 w-full items-center justify-center bg-charcoal px-10 font-sans text-[12px] font-semibold uppercase tracking-label text-ivory transition-colors hover:bg-black disabled:opacity-40 sm:w-auto"
         >
           {pending ? "…" : t("place")}
         </button>
       </div>
 
-      <aside className="md:sticky md:top-32 md:self-start">
+      <aside className="bg-[#ece7dc] p-6 md:sticky md:top-28 md:self-start">
         <p className="label">{t("summary")}</p>
         <ul className="mt-6 space-y-4">
           {lines.map((line) => (
@@ -379,7 +379,9 @@ export function CheckoutForm({
                 ? money(quote.shippingFee)
                 : quote.freeShipping
                   ? t("free")
-                  : t("deliveryQuote")
+                  : governorate
+                    ? t("deliveryQuote")
+                    : t("deliveryChoose")
             }
           />
           {quote.tax > 0 ? <Row label={t("tax")} value={money(quote.tax)} /> : null}

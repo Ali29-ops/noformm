@@ -6,8 +6,8 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { Logo } from "./Logo";
 import { LanguageToggle } from "./LanguageToggle";
 import { CartLink } from "./CartLink";
-import { SignInLink } from "./SignInLink";
 import { CollectionsMenu } from "./CollectionsMenu";
+import { SearchIcon, UserIcon } from "./Icons";
 import type { NavCatalog } from "@/lib/nav-catalog";
 
 const itemClass = "flex min-h-14 items-center justify-between font-sans text-2xl uppercase tracking-wide";
@@ -57,9 +57,15 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
   const galleryFloor =
     /^\/collections\/(sphere|retro|tiles|fringes)(\/[^/]+)?$/.test(pathname);
   const showroom = pathname === "/collections";
-  const overlay = (showroom || galleryFloor || (homeHero && !scrolled)) && !open && !megaOpen && !barHover;
-  const tone = overlay ? "text-ivory" : "text-charcoal";
-  const linkClass = "draw-underline font-sans text-[11px] uppercase tracking-label";
+  const darkPage = showroom || galleryFloor;
+  const calm = !open && !megaOpen && !barHover;
+  // Transparent only while resting over a full-bleed hero; once the page scrolls the bar gets a solid backdrop.
+  const overlay = ((darkPage && !scrolled) || (homeHero && !scrolled)) && calm;
+  const darkBar = darkPage && scrolled && calm;
+  const inverted = overlay || darkBar;
+  const tone = inverted ? "text-ivory" : "text-charcoal";
+  const linkClass = "draw-underline font-sans text-[11px] uppercase tracking-label whitespace-nowrap";
+  const iconLink = "flex h-11 w-11 items-center justify-center";
 
   function closeMenu() {
     setOpen(false);
@@ -72,47 +78,64 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-200 ${
           overlay
             ? "border-b border-transparent bg-transparent"
-            : scrolled
-              ? "border-b border-hardwood/15 bg-ivory/40 backdrop-blur-sm"
-              : "border-b border-hardwood/25 bg-ivory"
+            : darkBar
+              ? "border-b border-ivory/10 bg-charcoal/50 backdrop-blur-xl backdrop-saturate-150"
+              : scrolled
+                ? "border-b border-hardwood/15 bg-ivory/55 backdrop-blur-xl backdrop-saturate-150"
+                : "border-b border-hardwood/25 bg-ivory"
         } ${open ? "lg:block hidden" : ""}`}
         onMouseEnter={() => setBarHover(true)}
         onMouseLeave={() => setBarHover(false)}
       >
-        <div className={`mx-auto flex max-w-editorial items-center justify-between px-6 py-4 md:px-12 ${tone}`}>
-          <Link href="/" aria-label="NO FORM">
-            <Logo inverted={overlay} />
+        <div className={`mx-auto flex max-w-editorial items-center justify-between gap-6 px-6 py-3 md:px-12 ${tone}`}>
+          <Link href="/" aria-label="NO FORM" className="shrink-0">
+            <Logo inverted={inverted} />
           </Link>
 
-          <nav className="hidden items-center gap-5 xl:gap-8 lg:flex" aria-label={t("menu")}>
-            <Link
-              href="/products"
-              className={linkClass}
-              aria-current={pathname === "/products" ? "page" : undefined}
-            >
-              {t("allProducts")}
-            </Link>
+          <nav className="hidden items-center gap-7 xl:gap-10 lg:flex" aria-label={t("menu")}>
             <CollectionsMenu catalog={catalog} onOpenChange={setMegaOpen} />
-            <Link href="/about" className={linkClass}>
-              {t("about")}
+            <Link
+              href="/collections"
+              className={linkClass}
+              aria-current={pathname === "/collections" ? "page" : undefined}
+            >
+              {t("showroom")}
             </Link>
-            <Link href="/contact" className={linkClass}>
-              {t("contact")}
-            </Link>
-            <Link href="/styling" className={linkClass}>
+            <Link href="/styling" className={linkClass} aria-current={pathname === "/styling" ? "page" : undefined}>
               {t("styling")}
             </Link>
-            <Link href="/designer" className={linkClass}>
+            <Link href="/about" className={linkClass} aria-current={pathname === "/about" ? "page" : undefined}>
+              {t("about")}
+            </Link>
+            <Link href="/designer" className={linkClass} aria-current={pathname === "/designer" ? "page" : undefined}>
               {t("designer")}
             </Link>
-            <CartLink label={t("cart")} />
-            <SignInLink signedIn={signedIn} signIn={t("signIn")} account={t("account")} />
-            <Suspense>
-              <LanguageToggle inverted={overlay} />
-            </Suspense>
           </nav>
 
-          <div className="flex items-center gap-5 lg:hidden">
+          <div className="hidden items-center gap-1 lg:flex">
+            <Link href="/products#search" className={iconLink} aria-label={t("search")} title={t("search")}>
+              <SearchIcon />
+            </Link>
+            <Link
+              href={signedIn ? "/account" : "/signin"}
+              className={iconLink}
+              aria-label={signedIn ? t("account") : t("signIn")}
+              title={signedIn ? t("account") : t("signIn")}
+            >
+              <UserIcon />
+            </Link>
+            <CartLink label={t("cart")} />
+            <span className="ms-3">
+              <Suspense>
+                <LanguageToggle inverted={inverted} />
+              </Suspense>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1 lg:hidden">
+            <Link href="/products#search" className={iconLink} aria-label={t("search")}>
+              <SearchIcon />
+            </Link>
             <CartLink label={t("cart")} />
             <button
               type="button"
@@ -145,7 +168,7 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
                 onClick={() => setShopOpen(false)}
               >
                 <Chevron className="rotate-180 rtl:rotate-0" />
-                {t("showroom")}
+                {t("allProducts")}
               </button>
             ) : (
               <Link href="/" aria-label="NO FORM" onClick={closeMenu}>
@@ -175,11 +198,11 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
               <>
                 <div className="mb-6">
                   <Link
-                    href="/collections"
+                    href="/products"
                     className="inline-flex min-h-12 w-full items-center justify-between border border-charcoal bg-charcoal px-4 font-sans text-[11px] uppercase tracking-label text-ivory"
-                    onClick={() => pathname === "/collections" && closeMenu()}
+                    onClick={() => pathname === "/products" && closeMenu()}
                   >
-                    {t("showroom")}
+                    {t("allProducts")}
                     <span aria-hidden className="text-base leading-none rtl:rotate-180">
                       →
                     </span>
@@ -214,17 +237,17 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
                 <Link href="/" className={itemClass} onClick={() => pathname === "/" && closeMenu()}>
                   {t("home")}
                 </Link>
-                <Link
-                  href="/products"
-                  className={itemClass}
-                  onClick={() => pathname === "/products" && closeMenu()}
-                >
-                  {t("allProducts")}
-                </Link>
                 <button type="button" className={itemClass} onClick={() => setShopOpen(true)}>
-                  {t("showroom")}
+                  {t("allProducts")}
                   <Chevron className="rtl:rotate-180" />
                 </button>
+                <Link
+                  href="/collections"
+                  className={itemClass}
+                  onClick={() => pathname === "/collections" && closeMenu()}
+                >
+                  {t("showroom")}
+                </Link>
                 <Link
                   href="/about"
                   className={itemClass}

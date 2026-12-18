@@ -1,8 +1,11 @@
+import { titleFrom } from "@/lib/page-meta";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Ticker } from "@/components/Ticker";
 import { aboutCraft, aboutEssence, aboutRails } from "@/lib/catalog";
 import type { Locale } from "@/i18n/routing";
+
+export const generateMetadata = titleFrom("nav", "about");
 
 const pillarOrder = ["artistic", "sculptural", "timeless"] as const;
 

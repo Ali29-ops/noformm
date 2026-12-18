@@ -1,8 +1,11 @@
+import { titleFrom } from "@/lib/page-meta";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { readCustomerSession } from "@/lib/customer-auth";
 import { AuthForms } from "@/components/AuthForms";
 import type { Locale } from "@/i18n/routing";
+
+export const generateMetadata = titleFrom("nav", "signIn", { noindex: true });
 
 export default async function SignInPage({
   params,

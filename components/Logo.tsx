@@ -45,7 +45,7 @@ export function Logo({
   return (
     <div className={`flex items-center gap-3 ${color} ${className}`}>
       <Mark className="h-9 w-auto shrink-0" />
-      <div className="text-center leading-none">
+      <div className="whitespace-nowrap text-center leading-none">
         <div className="font-sans text-sm font-semibold tracking-[0.22em] md:text-base" style={{ letterSpacing: "0.22em", paddingLeft: "0.22em" }}>
           NO FORM
         </div>

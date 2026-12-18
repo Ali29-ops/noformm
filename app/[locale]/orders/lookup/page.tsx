@@ -1,6 +1,9 @@
+import { titleFrom } from "@/lib/page-meta";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OrderLookupForm } from "@/components/OrderLookupForm";
 import type { Locale } from "@/i18n/routing";
+
+export const generateMetadata = titleFrom("footer", "trackOrder");
 
 export default async function OrderLookupPage({
   params,

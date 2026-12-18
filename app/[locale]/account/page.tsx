@@ -1,3 +1,4 @@
+import { titleFrom } from "@/lib/page-meta";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { readCustomerSession } from "@/lib/customer-auth";
@@ -7,6 +8,8 @@ import { formatMoney } from "@/lib/money";
 import { signOutAction } from "@/app/auth-actions";
 import { AccountPanels } from "@/components/AccountPanels";
 import type { Locale } from "@/i18n/routing";
+
+export const generateMetadata = titleFrom("nav", "account", { noindex: true });
 
 export const dynamic = "force-dynamic";
 

@@ -19,7 +19,7 @@ export function CollectionsMenu({
   const rootRef = useRef<HTMLSpanElement>(null);
   const leaveTimer = useRef<number>(0);
   const menuId = useId();
-  const active = pathname === "/collections" || pathname.startsWith("/collections/");
+  const active = pathname === "/products";
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
@@ -80,15 +80,15 @@ export function CollectionsMenu({
         onMouseLeave={scheduleLeave}
       >
         <Link
-          href="/collections"
+          href="/products"
           className={`${linkClass} ${active ? "text-current" : ""}`}
           aria-expanded={open}
           aria-controls={menuId}
           aria-haspopup="true"
-          aria-current={pathname === "/collections" ? "page" : undefined}
+          aria-current={pathname === "/products" ? "page" : undefined}
           onClick={() => setOpen(false)}
         >
-          {t("showroom")}
+          {t("allProducts")}
         </Link>
       </span>
       {open ? (

@@ -12,9 +12,11 @@ import { collectionEnterHref, collectionFloor, getAdjacentCollection, products, 
 import { sizesFor } from "@/lib/product-sizes";
 import { dimsFor } from "@/lib/product-facts";
 import { resolveColors, resolveMaterials } from "@/lib/product-options";
-import { getLiveAdjacent, getLiveProduct } from "@/lib/live-catalog";
+import { getLiveAdjacent, getLiveProduct, getLiveProducts } from "@/lib/live-catalog";
 import { productCopy } from "@/lib/product-copy";
-import { salePercent } from "@/lib/money";
+import { formatMoney, salePercent } from "@/lib/money";
+import { ProductCard, type ProductCardData } from "@/components/ProductCard";
+import { HandIcon, ReturnIcon, TruckIcon } from "@/components/Icons";
 import { SalePrice } from "@/components/SalePrice";
 import { getSettings } from "@/lib/settings";
 import type { Locale } from "@/i18n/routing";
@@ -67,16 +69,34 @@ export default async function ProductPage({
   const product = await getLiveProduct(collection, slug);
   if (!product) notFound();
 
-  const [collectionsT, common, showroom, pt, shop, nav, settings, walk] = await Promise.all([
+  const [collectionsT, common, showroom, pt, nav, settings, walk, allProducts] = await Promise.all([
     getTranslations("collections"),
     getTranslations("common"),
     getTranslations("showroom"),
     getTranslations("product"),
-    getTranslations("shop"),
     getTranslations("nav"),
     getSettings(),
     getLiveAdjacent(product),
+    getLiveProducts(),
   ]);
+  const others = allProducts.filter((item) => item.slug !== product.slug);
+  const related: ProductCardData[] = [
+    ...others.filter((item) => item.collection === product.collection),
+    ...others.filter((item) => item.collection !== product.collection),
+  ]
+    .slice(0, 4)
+    .map((item) => ({
+      slug: item.slug,
+      collection: item.collection,
+      collectionName: collectionsT(`${item.collection as CollectionId}.name`),
+      name: productCopy(item, locale).name,
+      image: item.images[0] ?? null,
+      hoverImage: item.images[1] ?? null,
+      price: item.price,
+      compareAtPrice: item.compareAtPrice,
+      priceOnRequest: item.price === 0 && item.available < 1,
+      status: item.madeToOrder ? pt("madeToOrder") : item.available < 1 ? common("soldOut") : pt("inStock"),
+    }));
   const copy = productCopy(product, locale);
   const { prev, next } = getAdjacentCollection(product.collection);
   const floor = collectionFloor[product.collection];
@@ -127,7 +147,7 @@ export default async function ProductPage({
     <div
       data-floor-stage
       data-world={product.collection}
-      className="relative min-h-svh overflow-hidden bg-charcoal text-ivory"
+      className="relative min-h-svh overflow-hidden bg-charcoal pb-20 text-ivory md:pb-0"
     >
       <RecordView slug={product.slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -172,6 +192,46 @@ export default async function ProductPage({
           </p>
           <p className="label mt-2 text-ivory/55">{availability}</p>
 
+          <AddToCartButton
+            slug={product.slug}
+            collection={product.collection}
+            available={product.available}
+            label={common("addToCart")}
+            soldOut={common("soldOut")}
+            colors={colors}
+            materials={materials}
+            locale={locale}
+            name={copy.name}
+            image={product.images[0] ?? null}
+            priceLabel={priceOnRequest ? undefined : formatMoney(product.price, settings.currency, locale)}
+          />
+          <ul className="mt-6 space-y-2 text-sm text-ivory/70">
+            <li className="flex items-center gap-3">
+              <TruckIcon className="h-5 w-5 text-ivory/50" />
+              <span>
+                {pt("delivery")}{" "}
+                <Link href="/shipping-returns" className="underline decoration-ivory/30 underline-offset-4 hover:decoration-ivory">
+                  {pt("deliveryLink")}
+                </Link>
+              </span>
+            </li>
+            <li className="flex items-center gap-3">
+              <ReturnIcon className="h-5 w-5 text-ivory/50" />
+              <Link href="/refunds" className="underline decoration-ivory/30 underline-offset-4 hover:decoration-ivory">
+                {pt("refundsLink")}
+              </Link>
+            </li>
+            <li className="flex items-center gap-3">
+              <HandIcon className="h-5 w-5 text-ivory/50" />
+              <Link
+                href={`/designer?collection=${product.collection}&piece=${product.slug}`}
+                className="underline decoration-ivory/30 underline-offset-4 hover:decoration-ivory"
+              >
+                {common("enquire")}
+              </Link>
+            </li>
+          </ul>
+
           {materials.length === 0 && copy.materials.length > 0 ? (
             <div className="mt-10">
               <p className="label text-ivory/55">{common("materials")}</p>
@@ -201,33 +261,6 @@ export default async function ProductPage({
             </dl>
           ) : null}
 
-          <AddToCartButton
-            slug={product.slug}
-            collection={product.collection}
-            available={product.available}
-            label={common("addToCart")}
-            soldOut={common("soldOut")}
-            colors={colors}
-            materials={materials}
-            locale={locale}
-          />
-          <p className="mt-6 text-sm text-ivory/55">
-            {pt("delivery")}{" "}
-            <Link href="/shipping-returns" className="draw-underline">
-              {pt("deliveryLink")}
-            </Link>
-            {" · "}
-            <Link href="/refunds" className="draw-underline">
-              {pt("refundsLink")}
-            </Link>
-          </p>
-          <Link
-            href={`/designer?collection=${product.collection}&piece=${product.slug}`}
-            className="mt-8 inline-block draw-underline font-sans text-[11px] uppercase tracking-label"
-          >
-            {common("enquire")}
-          </Link>
-          <span className="sr-only">{shop("quantity")}</span>
         </aside>
 
         <div className="order-1 md:order-2 md:col-span-5">
@@ -238,6 +271,31 @@ export default async function ProductPage({
           />
         </div>
       </div>
+
+      {related.length > 0 ? (
+        <section className="relative z-10 mx-auto max-w-editorial border-t border-ivory/10 px-6 py-16 text-ivory md:px-20 md:py-20">
+          <p className="label text-ivory/55">{pt("alsoKicker")}</p>
+          <h2 className="mt-3 font-serif text-4xl md:text-5xl">{pt("youMayAlsoLike")}</h2>
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
+            {related.map((item) => (
+              <li key={item.slug}>
+                <ProductCard
+                  item={item}
+                  currency={settings.currency}
+                  locale={locale}
+                  tone="ivory"
+                  labels={{
+                    sale: pt("sale"),
+                    off: (value) => pt("off", { percent: value }),
+                    was: pt("was"),
+                    priceOnRequest: common("priceOnRequest"),
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="relative z-10 text-ivory">
         <WalkNav

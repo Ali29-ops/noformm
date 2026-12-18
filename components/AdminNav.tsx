@@ -14,6 +14,7 @@ const links = [
   { href: "/admin/birthdays", label: "Birthdays" },
   { href: "/admin/questionnaire", label: "Enquiries" },
   { href: "/admin/coupons", label: "Coupons" },
+  { href: "/admin/subscribers", label: "Newsletter" },
   { href: "/admin/sales", label: "Sales" },
   { href: "/admin/demand", label: "Demand" },
   { href: "/admin/mail", label: "Mail" },

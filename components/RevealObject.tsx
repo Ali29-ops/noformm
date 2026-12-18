@@ -23,7 +23,8 @@ export function RevealObject({
       ([entry]) => {
         if (entry.isIntersecting) setSeen(true);
       },
-      { threshold: 0.18, rootMargin: "0px 0px -8% 0px" },
+      // Start revealing just before the block enters the screen so it never looks empty while scrolling.
+      { threshold: 0, rootMargin: "0px 0px 15% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();

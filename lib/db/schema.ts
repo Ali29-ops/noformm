@@ -334,7 +334,16 @@ export const openCarts = sqliteTable("open_carts", {
   updatedAt: text("updated_at").notNull().default(now),
 });
 
-export type CartLineJson = { slug: string; quantity: number; color?: string; material?: string; size?: string };
+export const newsletterSubscribers = sqliteTable("newsletter_subscribers", {
+  email: text("email").primaryKey(),
+  locale: text("locale").notNull().default("en"),
+  source: text("source").notNull().default("footer"),
+  createdAt: text("created_at").notNull().default(now),
+});
+
+export type NewsletterRow = typeof newsletterSubscribers.$inferSelect;
+
+export type CartLineJson ={ slug: string; quantity: number; color?: string; material?: string; size?: string };
 
 export const auditLog = sqliteTable(
   "audit_log",

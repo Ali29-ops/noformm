@@ -47,6 +47,7 @@ export default async function OrderPage({
           <>
             <h1 className="editorial-title mt-6">{shop("placed")}</h1>
             <p className="mt-6 max-w-lg text-lg text-hardwood">{shop("placedLede")}</p>
+            <p className="mt-4 max-w-lg text-lg text-charcoal">{shop("afterCheckout")}</p>
           </>
         ) : (
           <h1 className="editorial-title mt-6">{t("thanks")}</h1>

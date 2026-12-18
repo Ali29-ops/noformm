@@ -18,7 +18,8 @@
     "home": "Home",
     "back": "Back",
     "menu": "Menu",
-    "close": "Close"
+    "close": "Close",
+    "search": "Search"
   },
   "common": {
     "priceOnRequest": "Price on request",
@@ -64,6 +65,11 @@
       "in-the-field": "In the field",
       "at-the-sea": "At the sea"
     },
+    "shopNow": "Shop all pieces",
+    "enterShowroom": "Enter the showroom",
+    "featuredKicker": "From the studio",
+    "featuredTitle": "Pieces to live with.",
+    "viewAll": "View all pieces",
     "materialsKicker": "Materiality",
     "materialsTitle": "The essence of form.",
     "captions": {
@@ -116,7 +122,13 @@
     "maxPrice": "Max price",
     "results": "{count, plural, one {# piece} other {# pieces}}",
     "empty": "No pieces match these filters.",
-    "clear": "Clear filters"
+    "clear": "Clear filters",
+    "filters": "Filters",
+    "moreFilters": "Availability & price",
+    "price": "Price",
+    "quickAdd": "Quick add",
+    "added": "Added",
+    "view": "View"
   },
   "collections": {
     "sphere": {
@@ -374,11 +386,32 @@
     "placeholder": "A few words about the space, or the object."
   },
   "shop": {
-    "cartTitle": "Cart.",
-    "cartLede": "Pieces held for the studio to confirm.",
-    "empty": "The cart is empty.",
-    "continue": "Continue through collections",
+    "cartTitle": "Your cart",
+    "cartLede": "Pieces held for you until checkout.",
+    "empty": "Your cart is empty.",
+    "continue": "Continue shopping",
     "checkout": "Checkout",
+    "secureCheckout": "Proceed to checkout",
+    "addedTitle": "Added to your cart",
+    "viewCart": "View cart",
+    "itemsInCart": "{count, plural, one {# piece in your cart} other {# pieces in your cart}}",
+    "deliveryAtCheckout": "Calculated at checkout",
+    "estimatedTotal": "Estimated total",
+    "stepCart": "Cart",
+    "stepDetails": "Details",
+    "stepConfirm": "Confirmation",
+    "trustSecure": "Secure checkout",
+    "trustDelivery": "Delivery across Egypt",
+    "trustReturns": "{days}-day returns",
+    "trustDeposit": "{percent}% now, the rest on delivery",
+    "howPayment": "How payment works",
+    "payStep1": "Place your order — nothing is charged now.",
+    "payStepCall": "Once we receive your order, our team will call you to arrange the payment and the delivery.",
+    "payStep2": "Pay the {percent}% deposit by InstaPay or bank transfer. The details arrive in your confirmation email.",
+    "payStep2Card": "Pay the {percent}% deposit by card, InstaPay or bank transfer.",
+    "payStep3Delivery": "The studio calls you to arrange delivery. The balance is paid on delivery.",
+    "payStep3Shipping": "The studio calls you to arrange delivery. The balance is paid before the pieces ship.",
+    "deliveryChoose": "Choose your governorate",
     "completeRoom": {
       "title": "Complete the room.",
       "add": "Add",
@@ -388,7 +421,7 @@
       "prev": "Previous",
       "next": "Next"
     },
-    "checkoutTitle": "Checkout.",
+    "checkoutTitle": "Checkout",
     "checkoutLede": "An order is confirmed once the studio receives a {percent}% deposit. The balance is settled on delivery.",
     "quantity": "Qty",
     "qtyMore": "More",
@@ -401,6 +434,7 @@
     "place": "Place order",
     "placed": "Order received.",
     "placedLede": "Your pieces are held for you. Pay the deposit below and the studio will confirm the order.",
+    "afterCheckout": "Someone from the studio will call you after checkout. Payment is by InstaPay.",
     "reference": "Reference",
     "contactSection": "Contact",
     "deliverySection": "Delivery address",
@@ -411,7 +445,7 @@
     "discount": "Discount",
     "tax": "VAT",
     "free": "Free",
-    "deliveryQuote": "Confirmed by the studio",
+    "deliveryQuote": "Confirmed by phone before you pay",
     "governorate": "Governorate",
     "choose": "Choose",
     "area": "Area / District",
@@ -569,7 +603,10 @@
     "chooseColor": "Choose a colour",
     "chooseMaterial": "Choose a material",
     "previousPicture": "Previous picture",
-    "nextPicture": "Next picture"
+    "nextPicture": "Next picture",
+    "picture": "Picture {index}",
+    "youMayAlsoLike": "You may also like",
+    "alsoKicker": "Complete the room"
   },
   "legal": {
     "privacy": {
@@ -1096,6 +1133,16 @@
     "styling": "Styling",
     "trackOrder": "Track an order",
     "whatsapp": "WhatsApp",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "newsletterTitle": "Letters from the studio",
+    "newsletterLede": "New pieces, private previews and studio news. Rarely, never noise.",
+    "newsletterEmail": "Your email",
+    "newsletterJoin": "Join",
+    "newsletterThanks": "Thank you — you are on the list.",
+    "weAccept": "We accept",
+    "payInstapay": "InstaPay",
+    "payBank": "Bank transfer",
+    "payCash": "Cash on delivery (balance)",
+    "chat": "Chat with us on WhatsApp"
   }
 }

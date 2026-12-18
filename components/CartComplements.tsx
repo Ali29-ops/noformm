@@ -162,11 +162,10 @@ export function CartComplements({
 
   return (
     <>
-      <p className="mt-10 text-sm text-hardwood">{checkoutLede}</p>
       {items.length === 0 ? (
         <Link
           href="/checkout"
-          className="mt-8 inline-block border border-charcoal px-6 py-3 font-sans text-[11px] uppercase tracking-label"
+          className="flex h-14 w-full items-center justify-center bg-charcoal font-sans text-[12px] font-semibold uppercase tracking-label text-ivory transition-colors hover:bg-black"
         >
           {checkoutLabel}
         </Link>
@@ -178,11 +177,12 @@ export function CartComplements({
             setError("");
             setOpen(true);
           }}
-          className="mt-8 inline-block border border-charcoal px-6 py-3 font-sans text-[11px] uppercase tracking-label"
+          className="flex h-14 w-full items-center justify-center bg-charcoal font-sans text-[12px] font-semibold uppercase tracking-label text-ivory transition-colors hover:bg-black"
         >
           {checkoutLabel}
         </button>
       )}
+      <p className="text-sm leading-relaxed text-hardwood">{checkoutLede}</p>
 
       {mounted && open && item
         ? createPortal(
