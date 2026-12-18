@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { readCustomerSession } from "@/lib/customer-auth";
-import { balanceAfterDeposit, depositDue, getOrderForCustomer } from "@/lib/repo/orders";
+import { getOrderForCustomer } from "@/lib/repo/orders";
 import { getSettings } from "@/lib/settings";
 import { formatMoney } from "@/lib/money";
 import { governorateName } from "@/lib/egypt";
@@ -29,9 +29,9 @@ export default async function OrderPage({
   const [t, shop, settings] = await Promise.all([getTranslations("order"), getTranslations("shop"), getSettings()]);
   const money = (v: number) => formatMoney(v, order.currency, locale);
   const a = order.shippingAddress;
-  const balance = balanceAfterDeposit(order);
-  const depositOutstanding = depositDue(order);
-  const awaitingDeposit = order.status === "pending" && depositOutstanding > 0;
+  const balance = Math.max(0, Math.round((order.total - order.amountPaid) * 100) / 100);
+  // Payment is arranged by phone after the order: no deposit instructions on the page.
+  const awaitingPayment = !placed && order.status === "pending" && order.amountPaid === 0;
   const dateFmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
     dateStyle: "long",
     timeStyle: "short",
@@ -103,30 +103,15 @@ export default async function OrderPage({
             <div>
               <p className="label">{t("payment")}</p>
               <p className="mt-3 font-serif text-2xl">{t(`payments.${order.paymentStatus}`)}</p>
-              <p className="mt-1 text-sm text-hardwood">{t(`methods.${order.paymentMethod}`)}</p>
-              <dl className="mt-4 space-y-2 text-sm">
-                <Row label={t("depositDue", { percent: order.depositPercent })} value={money(order.depositAmount)} />
-                {order.amountPaid > 0 ? <Row label={t("paidSoFar")} value={money(order.amountPaid)} /> : null}
-                {balance > 0 ? (
-                  <Row
-                    label={`${t("balanceDue")} · ${settings.balanceOnDelivery ? t("balanceDueOnDelivery") : t("balanceDueBeforeShipping")}`}
-                    value={money(balance)}
-                  />
-                ) : null}
-              </dl>
-              {awaitingDeposit ? (
-                <div className="mt-4 border border-hardwood/25 p-4 text-sm leading-relaxed">
-                  <p className="label mb-2">{t("bankInstructions")}</p>
-                  <p className="mb-2 font-serif text-lg">{money(depositOutstanding)}</p>
-                  {order.paymentMethod === "bank_transfer"
-                    ? locale === "ar"
-                      ? settings.bankTransferInstructionsAr
-                      : settings.bankTransferInstructionsEn
-                    : null}
-                  {order.expiresAt && settings.depositHoldHours > 0 ? (
-                    <p className="mt-2 text-hardwood">{t("depositHold", { hours: settings.depositHoldHours })}</p>
-                  ) : null}
-                </div>
+              {order.amountPaid > 0 ? <p className="mt-1 text-sm text-hardwood">{t(`methods.${order.paymentMethod}`)}</p> : null}
+              {order.amountPaid > 0 ? (
+                <dl className="mt-4 space-y-2 text-sm">
+                  <Row label={t("paidSoFar")} value={money(order.amountPaid)} />
+                  {balance > 0 ? <Row label={t("balanceDue")} value={money(balance)} /> : null}
+                </dl>
+              ) : null}
+              {awaitingPayment ? (
+                <p className="mt-4 border border-hardwood/25 p-4 text-sm leading-relaxed">{shop("afterCheckout")}</p>
               ) : null}
               {order.paymentStatus === "deposit_paid" ? <p className="mt-3 text-sm text-sage">{t("depositReceivedNote")}</p> : null}
               {order.paymentStatus === "paid" ? <p className="mt-3 text-sm text-sage">{t("settledNote")}</p> : null}

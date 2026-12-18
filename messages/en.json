@@ -433,8 +433,8 @@
     "notes": "Notes",
     "place": "Place order",
     "placed": "Order received.",
-    "placedLede": "Your pieces are held for you. Pay the deposit below and the studio will confirm the order.",
-    "afterCheckout": "Someone from the studio will call you after checkout. Payment is by InstaPay.",
+    "placedLede": "Your pieces are held for you.",
+    "afterCheckout": "Once we receive your order, our team will call you to arrange the payment and the delivery.",
     "reference": "Reference",
     "contactSection": "Contact",
     "deliverySection": "Delivery address",
@@ -509,7 +509,7 @@
       "cancelled": "Cancelled"
     },
     "payments": {
-      "unpaid": "Awaiting deposit",
+      "unpaid": "Arranged by phone",
       "deposit_paid": "Deposit received",
       "paid": "Paid in full",
       "failed": "Payment failed",

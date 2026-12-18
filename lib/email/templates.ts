@@ -67,49 +67,18 @@ function addressBlock(order: Order, locale: Locale) {
   return `<p style="margin:16px 0;color:#78675C;">${parts.map(esc).join("<br/>")}</p>`;
 }
 
-function depositBlock(order: Order, locale: Locale, settings: StoreSettings) {
+function depositBlock(order: Order, locale: Locale, _settings: StoreSettings) {
+  // Payment is arranged by phone after the order, so only show what has actually been paid.
+  if (order.amountPaid <= 0) return "";
   const money = (v: number) => formatMoney(v, order.currency, locale);
-  const balance = Math.max(0, Math.round((order.total - Math.max(order.amountPaid, order.depositAmount)) * 100) / 100);
-  const depositLeft = Math.max(0, Math.round((order.depositAmount - order.amountPaid) * 100) / 100);
+  const balance = Math.max(0, Math.round((order.total - order.amountPaid) * 100) / 100);
   const right = locale === "ar" ? "left" : "right";
-  const line = (label: string, value: string, strong = false) =>
-    `<tr><td style="padding:6px 0;${strong ? "font-weight:bold;" : ""}">${label}</td><td style="padding:6px 0;text-align:${right};${strong ? "font-weight:bold;" : ""}">${value}</td></tr>`;
-  const labels =
-    locale === "ar"
-      ? {
-          deposit: `العربون · ${order.depositPercent}٪`,
-          paid: "المدفوع",
-          balance: settings.balanceOnDelivery ? "الباقي عند التسليم" : "الباقي قبل الشحن",
-          how: "كيفية دفع العربون",
-          hold: `تُحفظ القطع لمدة ${settings.depositHoldHours} ساعة بانتظار العربون.`,
-          nocod: "لا نوفّر الدفع عند الاستلام لكامل المبلغ.",
-          card: "ادفع العربون بالبطاقة من صفحة الطلب.",
-        }
-      : {
-          deposit: `Deposit · ${order.depositPercent}%`,
-          paid: "Paid",
-          balance: settings.balanceOnDelivery ? "Balance on delivery" : "Balance before shipping",
-          how: "How to pay the deposit",
-          hold: `Pieces are held for ${settings.depositHoldHours} hours awaiting the deposit.`,
-          nocod: "We do not offer cash on delivery for the full amount.",
-          card: "Pay the deposit by card from your order page.",
-        };
-  let table = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px 0 16px;font-size:15px;border-top:1px solid #d9d2c4;">
-${line(labels.deposit, money(order.depositAmount), true)}
-${order.amountPaid > 0 ? line(labels.paid, money(order.amountPaid)) : ""}
+  const line = (label: string, value: string) =>
+    `<tr><td style="padding:6px 0;">${label}</td><td style="padding:6px 0;text-align:${right};">${value}</td></tr>`;
+  const labels = locale === "ar" ? { paid: "المدفوع", balance: "الباقي" } : { paid: "Paid", balance: "Balance" };
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px 0 16px;font-size:15px;border-top:1px solid #d9d2c4;">
+${line(labels.paid, money(order.amountPaid))}
 ${balance > 0 ? line(labels.balance, money(balance)) : ""}</table>`;
-  if (order.status === "pending" && depositLeft > 0) {
-    const instructions =
-      order.paymentMethod === "bank_transfer"
-        ? locale === "ar"
-          ? settings.bankTransferInstructionsAr
-          : settings.bankTransferInstructionsEn
-        : labels.card;
-    table += `<p style="font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;margin-top:24px;">${labels.how} · ${money(depositLeft)}</p>
-<p>${esc(instructions)}</p>
-<p style="color:#78675C;">${settings.depositHoldHours > 0 ? esc(labels.hold) + " " : ""}${esc(labels.nocod)}</p>`;
-  }
-  return table;
 }
 
 function orderLink(order: Order, settings: StoreSettings) {
@@ -121,12 +90,12 @@ export function orderPlacedEmail(order: Order, settings: StoreSettings) {
   const title = locale === "ar" ? `وصل طلبك · ${order.id}` : `Your order · ${order.id}`;
   const intro =
     locale === "ar"
-      ? `شكراً ${esc(order.customerName)}. وصل طلبك وقطعك محفوظة لك. يُؤكَّد الطلب حين يستلم الاستوديو العربون.`
-      : `Thank you, ${esc(order.customerName)}. Your order has been received and the pieces are held for you. It is confirmed once the studio receives the deposit.`;
+      ? `شكراً ${esc(order.customerName)}. وصل طلبك وقطعك محفوظة لك.`
+      : `Thank you, ${esc(order.customerName)}. Your order has been received and the pieces are held for you.`;
   const callNote =
     locale === "ar"
-      ? "سيتصل بك أحد من الاستوديو بعد إتمام الطلب. الدفع عن طريق إنستاباي."
-      : "Someone from the studio will call you after checkout. Payment is by InstaPay.";
+      ? "بمجرد استلام طلبك، سيتصل بك فريقنا لترتيب الدفع والتوصيل."
+      : "Once we receive your order, our team will call you to arrange the payment and the delivery.";
   const body = `<p>${intro}</p><p>${callNote}</p>${itemsTable(order, locale)}${depositBlock(order, locale, settings)}
 <p style="font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;margin-top:24px;">${locale === "ar" ? "عنوان التسليم" : "Delivery address"}</p>${addressBlock(order, locale)}
 <p><a href="${orderLink(order, settings)}" style="color:#1E201F;">${locale === "ar" ? "تابع طلبك" : "Track your order"}</a></p>`;
