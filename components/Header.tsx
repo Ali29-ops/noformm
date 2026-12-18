@@ -53,7 +53,8 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
     };
   }, [open, shopOpen]);
 
-  const homeHero = pathname === "/";
+  // Pages that open on a full-bleed dark photo: light header text until scrolled.
+  const homeHero = pathname === "/" || pathname === "/contact";
   const galleryFloor =
     /^\/collections\/(sphere|retro|tiles|fringes)(\/[^/]+)?$/.test(pathname);
   const showroom = pathname === "/collections";

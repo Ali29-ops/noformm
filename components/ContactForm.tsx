@@ -16,7 +16,6 @@ export function ContactForm({
   intent?: string;
 } = {}) {
   const t = useTranslations("contact");
-  const shop = useTranslations("shop");
   const collectionsT = useTranslations("collections");
   const productsT = useTranslations("products");
   const searchParams = useSearchParams();
@@ -60,16 +59,23 @@ export function ContactForm({
   return (
     <form onSubmit={onSubmit} className="relative max-w-xl space-y-10">
       <label className="block">
-        <span className="label">{t("name")}</span>
-        <input name="name" required autoComplete="name" className="mt-2" />
+        <span className="label">{t("fullName")}</span>
+        <input name="name" required autoComplete="name" placeholder={t("namePlaceholder")} className="mt-2" />
       </label>
       <label className="block">
-        <span className="label">{t("email")}</span>
-        <input name="email" type="email" required autoComplete="email" className="mt-2" />
+        <span className="label">{t("emailAddress")}</span>
+        <input name="email" type="email" required autoComplete="email" placeholder={t("emailPlaceholder")} className="mt-2" />
       </label>
       <label className="block">
-        <span className="label">{shop("phone")}</span>
-        <input name="phone" required autoComplete="tel" inputMode="tel" className="mt-2" />
+        <span className="label">{t("phoneNumber")}</span>
+        <input
+          name="phone"
+          required
+          autoComplete="tel"
+          inputMode="tel"
+          placeholder={t("phonePlaceholder")}
+          className="mt-2"
+        />
       </label>
       <label className="block">
         <span className="label">
@@ -112,7 +118,7 @@ export function ContactForm({
         </select>
       </label>
       <label className="block">
-        <span className="label">{t("message")}</span>
+        <span className="label">{t("yourMessage")}</span>
         <textarea
           name="message"
           required
@@ -129,13 +135,16 @@ export function ContactForm({
         </label>
       </div>
       {error ? <p className="text-sm text-burgundy">{error}</p> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="draw-underline font-sans text-[11px] uppercase tracking-label disabled:opacity-40"
-      >
-        {pending ? "…" : submitLabel ?? t("send")}
-      </button>
+      <div>
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex h-14 w-full items-center justify-center bg-charcoal px-10 font-sans text-[12px] font-medium uppercase tracking-label text-ivory transition-opacity hover:opacity-90 disabled:opacity-40 sm:w-auto"
+        >
+          {pending ? "…" : submitLabel ?? t("send")}
+        </button>
+        <p className="mt-5 font-serif text-xl text-hardwood">{t("tagline")}</p>
+      </div>
     </form>
   );
 }
