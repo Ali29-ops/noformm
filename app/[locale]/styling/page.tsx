@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ReviewRail, type ReviewCard } from "@/components/ReviewRail";
+import { StylingScenes, type StylingScene } from "@/components/StylingScenes";
+import { getLiveProducts } from "@/lib/live-catalog";
+import { formatMoney } from "@/lib/money";
+import { productCopy } from "@/lib/product-copy";
+import { colorName, materialName, resolveColors, resolveMaterials } from "@/lib/product-options";
+import { sizesFor } from "@/lib/product-sizes";
+import { getSettings } from "@/lib/settings";
 import { getStylingReviews } from "@/lib/styling-reviews";
+import { getStylingScenes } from "@/lib/styling-scenes";
 import type { Locale } from "@/i18n/routing";
-
-const scenes = [
-  { id: "night", src: "/styling/night-room.jpeg" },
-  { id: "sitting", src: "/styling/sitting-room.jpeg" },
-  { id: "terrace", src: "/styling/terrace.jpeg" },
-  { id: "threshold", src: "/styling/threshold.jpeg" },
-] as const;
 
 export const dynamic = "force-dynamic";
 
@@ -35,8 +35,51 @@ export default async function StylingPage({
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const t = await getTranslations("styling");
-  const { heading, reviews: entries } = await getStylingReviews();
+  const [{ heading, reviews: entries }, products, settings, scenes] = await Promise.all([
+    getStylingReviews(),
+    getLiveProducts(),
+    getSettings(),
+    getStylingScenes(),
+  ]);
   const language = locale === "ar" ? "ar" : "en";
+  const rooms: StylingScene[] = scenes.filter((scene) => scene.visible).map((scene) => ({
+    id: scene.id,
+    src: scene.image,
+    title: scene[language].title || scene.en.title,
+    kicker: scene[language].kicker || scene.en.kicker,
+    pieces: scene.pieces.flatMap((slug) => {
+      const product = products.find((item) => item.slug === slug);
+      if (!product) return [];
+      const copy = productCopy(product, locale);
+      const colors = resolveColors(product);
+      const materials = resolveMaterials(product);
+      const color = colors[0];
+      const material = materials[0];
+      return [
+        {
+          slug: product.slug,
+          collection: product.collection,
+          name: copy.name,
+          image: product.images[0] ?? null,
+          priceLabel: product.price > 0 ? formatMoney(product.price, settings.currency, locale) : "",
+          href: `/collections/${product.collection}/${product.slug}`,
+          available: product.available > 0 && product.price > 0,
+          defaultColor: color?.id,
+          defaultMaterial: material?.id,
+          variantLabel: [
+            material ? materialName(material.id, locale, materials) : "",
+            color ? colorName(color.id, locale, colors) : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          sizes: sizesFor(product.slug).map((size) => ({
+            id: size.id,
+            label: locale === "ar" ? size.ar : size.en,
+          })),
+        },
+      ];
+    }),
+  }));
   const reviews: ReviewCard[] = entries.filter((entry) => entry.visible).map((entry) => ({
     id: entry.id,
     quote: entry[language].quote || entry.en.quote,
@@ -62,27 +105,7 @@ export default async function StylingPage({
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-4 px-6 sm:grid-cols-2 md:gap-5 md:px-12">
-        {scenes.map((scene, i) => (
-          <a key={scene.id} href={`#${scene.id}`} id={scene.id} className="group relative block scroll-mt-28 overflow-hidden">
-            <span className="relative block aspect-[4/3]">
-              <Image
-                src={scene.src}
-                alt={t(`scenes.${scene.id}.title`)}
-                fill
-                priority={i < 2}
-                sizes="(min-width: 768px) 40vw, 100vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-              />
-            </span>
-            <span className="absolute start-5 top-5 text-ivory">
-              <span className="block font-serif text-3xl leading-none">{String(i + 1).padStart(2, "0")}</span>
-              <span className="mt-2 block font-sans text-[11px] uppercase tracking-label">{t(`scenes.${scene.id}.kicker`)}</span>
-              <span className="mt-2 block h-px w-8 bg-ivory/80" />
-            </span>
-          </a>
-        ))}
-      </section>
+      <StylingScenes scenes={rooms} />
 
       {reviews.length > 0 && <section className="mx-auto mt-24 max-w-6xl px-6 md:mt-32 md:px-12">
         <div className="grid items-center gap-8 md:grid-cols-12">

@@ -63,6 +63,7 @@ export function ReviewRail({
                 src={review.image}
                 alt={review.alt}
                 fill
+                priority={currentPage === 0}
                 sizes="(min-width: 768px) 22vw, 92vw"
                 className="object-cover"
                 style={{ objectPosition: `center ${review.position}%` }}

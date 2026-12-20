@@ -301,6 +301,11 @@
     "reviewsNote": "Real spaces, shared by our clients.",
     "previous": "Previous",
     "next": "Next",
+    "piecesInPhoto": "Pieces in this room",
+    "viewPiece": "View piece",
+    "added": "Added",
+    "closePopup": "Close",
+    "addFailed": "This piece could not be added. Open it to choose the options.",
     "clientPhotos": {
       "benchEntry": "The Tiled Bench in a planted entry at a client's home",
       "benchHome": "The Tiled Bench delivered to a client's home",

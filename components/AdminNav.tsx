@@ -9,6 +9,7 @@ const links = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/styling", label: "Styling" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/birthdays", label: "Birthdays" },
@@ -56,10 +57,10 @@ export function AdminNav({
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-hardwood/25 bg-ivory/92 backdrop-blur-md">
       <div className="mx-auto flex max-w-editorial items-center justify-between gap-6 px-6 py-4 md:px-12">
-        <Link href="/admin" className="font-sans text-[11px] uppercase tracking-label">
+        <Link href="/admin" className="shrink-0 whitespace-nowrap font-sans text-[11px] uppercase tracking-label">
           NO FORM · Studio
         </Link>
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Studio">
+        <nav className="hidden items-center gap-5 2xl:flex" aria-label="Studio">
           {items}
           <span className="hidden items-center gap-2 xl:flex" title="Integrations">
             <Dot on={integrations.mail} label="Mail" />
@@ -74,7 +75,7 @@ export function AdminNav({
         </nav>
         <button
           type="button"
-          className="flex min-h-11 items-center gap-2 font-sans text-[11px] uppercase tracking-label lg:hidden"
+          className="flex min-h-11 items-center gap-2 font-sans text-[11px] uppercase tracking-label 2xl:hidden"
           aria-expanded={open}
           aria-controls="admin-menu"
           onClick={() => setOpen((v) => !v)}
@@ -82,7 +83,7 @@ export function AdminNav({
           {open ? "Close" : "Menu"}
         </button>
       </div>
-      <div id="admin-menu" hidden={!open} className="border-t border-hardwood/25 bg-ivory lg:hidden">
+      <div id="admin-menu" hidden={!open} className="border-t border-hardwood/25 bg-ivory 2xl:hidden">
         <nav className="flex flex-col gap-4 px-6 py-6" aria-label="Studio">
           {items}
           <div className="flex items-center gap-3 pt-2">
