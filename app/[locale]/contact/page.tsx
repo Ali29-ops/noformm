@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/routing";
 
 // Swap this for any photo in /public to change the picture behind the heading.
 const HERO_IMAGE = "/catalog/campaign/at-home.jpg";
+const STUDIO_PHONE = "01007755999";
 
 export async function generateMetadata({
   params,
@@ -30,7 +31,8 @@ export default async function ContactPage({
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const [t, settings] = await Promise.all([getTranslations("contact"), getSettings()]);
-  const phone = settings.studioPhone.trim() || settings.whatsapp.trim();
+  // The studio line; a number saved in Admin → Settings takes its place.
+  const phone = settings.studioPhone.trim() || settings.whatsapp.trim() || STUDIO_PHONE;
   const tel = phone.replace(/[^\d+]/g, "");
 
   return (

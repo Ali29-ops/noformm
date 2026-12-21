@@ -68,6 +68,32 @@ export default async function DesignerPage({
           />
         </div>
       </div>
+
+      <section className="mx-auto mt-28 max-w-6xl md:mt-36" aria-labelledby="achievements-title">
+        <div className="flex items-center gap-4">
+          <h2 id="achievements-title" className="label shrink-0">
+            {t("achievementsTitle")}
+          </h2>
+          <span className="h-px flex-1 bg-charcoal/20" aria-hidden />
+        </div>
+        <div className="mt-10 grid items-center gap-10 md:grid-cols-2 md:gap-16">
+          <div className="relative aspect-square overflow-hidden bg-burgundy">
+            <Image
+              src="/designer/ahmed-helmy-award.webp"
+              alt={t("awardAlt")}
+              fill
+              sizes="(min-width: 768px) 42vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div>
+            <p className="label text-hardwood">{t("awardYear")}</p>
+            <h3 className="mt-4 font-serif text-4xl leading-tight md:text-5xl">{t("awardName")}</h3>
+            <p className="mt-4 font-serif text-2xl italic text-charcoal/80">{t("awardPlace")}</p>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-hardwood">{t("awardBody")}</p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

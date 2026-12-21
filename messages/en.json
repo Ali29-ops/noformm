@@ -101,10 +101,12 @@
     "searchPlaceholder": "A name, a material, a mood.",
     "category": "Category",
     "categories": {
-      "chair": "Chair",
-      "table": "Table",
-      "bench": "Bench",
-      "pouf": "Pouf",
+      "sofa": "Sofas",
+      "bed": "Beds",
+      "chair": "Chairs",
+      "table": "Tables",
+      "bench": "Benches",
+      "pouf": "Poufs",
       "storage": "Storage"
     },
     "collection": "Collection",
@@ -371,7 +373,13 @@
     "intent": "Meet our designer",
     "send": "Write to the designer",
     "placeholder": "Tell the designer what you have in mind.",
-    "whatsappText": "Hello, I would like to speak with the designer at NO FORM."
+    "whatsappText": "Hello, I would like to speak with the designer at NO FORM.",
+    "achievementsTitle": "Achievements",
+    "awardYear": "November 2025",
+    "awardName": "Ahmed Helmy Design Award",
+    "awardPlace": "Third place, Amateur category",
+    "awardBody": "Awarded by the Chamber of Woodworking & Furniture Industry (CWWFI) and the Egyptian Furniture Export Council (EFEC).",
+    "awardAlt": "The Ahmed Helmy Design Award trophy and Zeina Riad's certificate for third place, November 2025"
   },
   "contact": {
     "kicker": "Contact",
