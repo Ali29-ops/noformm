@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { preparePhotoUpload } from "@/lib/prepare-photo-upload";
 import { saveReview } from "./actions";
+import { errorMessage } from "@/lib/user-error";
 
 export function ReviewEditorForm({ children, submitLabel, buttonClass }: {
   children: ReactNode;
@@ -32,7 +33,7 @@ export function ReviewEditorForm({ children, submitLabel, buttonClass }: {
       else form.reset();
     } catch (error) {
       unstable_rethrow(error);
-      const message = error instanceof Error ? error.message : "";
+      const message = errorMessage(error, "");
       setError(message && !/Server Components render|unexpected response/i.test(message)
         ? message
         : "Could not save this review. Please try again.");

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { errorMessage } from "@/lib/user-error";
 
 /** Wraps a server action returning `{ ok }` and shows saved / error inline. */
 export function StatusForm({
@@ -25,7 +26,7 @@ export function StatusForm({
       await action(new FormData(event.currentTarget));
       setStatus({ ok: true });
     } catch (err) {
-      setStatus({ error: err instanceof Error ? err.message : "Failed." });
+      setStatus({ error: errorMessage(err, "Failed.") });
     } finally {
       setPending(false);
     }

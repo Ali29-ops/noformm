@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useTranslations } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { requestPasswordResetAction, resetPasswordAction } from "@/app/auth-actions";
+import { errorMessage } from "@/lib/user-error";
 
 export function PasswordResetForms({ mode, token }: { mode: "request" | "reset"; token?: string }) {
   const t = useTranslations("account");
@@ -25,7 +26,7 @@ export function PasswordResetForms({ mode, token }: { mode: "request" | "reset";
       }
     } catch (err) {
       unstable_rethrow(err);
-      setError(err instanceof Error ? err.message : t("failed"));
+      setError(errorMessage(err, t("failed")));
     } finally {
       setPending(false);
     }

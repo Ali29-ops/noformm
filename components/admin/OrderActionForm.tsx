@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { OrderStatus } from "@/lib/db/schema";
+import { errorMessage } from "@/lib/user-error";
 
 type FieldSpec = {
   name: string;
@@ -65,7 +66,7 @@ export function OrderActionForm({
           await action(data);
           setOpen(false);
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Failed.");
+          setError(errorMessage(err, "Failed."));
         } finally {
           setPending(false);
         }

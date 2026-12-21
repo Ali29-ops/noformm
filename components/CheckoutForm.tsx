@@ -7,6 +7,7 @@ import { placeOrderAction, quoteAction, type Quote } from "@/app/shop-actions";
 import { formatMoney } from "@/lib/money";
 import { governorates } from "@/lib/egypt";
 import type { AddressRow, PaymentMethod } from "@/lib/db/schema";
+import { errorMessage } from "@/lib/user-error";
 
 type CheckoutDefaults = {
   name?: string;
@@ -101,7 +102,7 @@ export function CheckoutForm({
       window.dispatchEvent(new Event("nf-cart"));
       router.push(`/orders/${result.id}?t=${result.token}&placed=1`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not place the order.");
+      setError(errorMessage(err, "Could not place the order."));
       setPending(false);
     }
   }

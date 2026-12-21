@@ -7,6 +7,7 @@ import { setCartQtyAction } from "@/app/shop-actions";
 import { lineKey } from "@/lib/product-options";
 import { formatMoney } from "@/lib/money";
 import { useRouter } from "@/i18n/navigation";
+import { errorMessage } from "@/lib/user-error";
 
 export function CartEditor({
   rows,
@@ -49,7 +50,7 @@ export function CartEditor({
       window.dispatchEvent(new Event("nf-cart"));
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update the cart.");
+      setError(errorMessage(err, "Could not update the cart."));
     } finally {
       setBusy(null);
     }

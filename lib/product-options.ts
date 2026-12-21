@@ -1,4 +1,5 @@
 import { productFacts, type SwatchOption } from "./product-facts";
+import { userError } from "@/lib/user-error";
 
 export type { SwatchOption };
 
@@ -113,9 +114,9 @@ export function parseSwatches(raw: string): SwatchOption[] {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error("Colour or material options are invalid.");
+    throw userError("Colour or material options are invalid.");
   }
-  if (!Array.isArray(parsed)) throw new Error("Colour or material options are invalid.");
+  if (!Array.isArray(parsed)) throw userError("Colour or material options are invalid.");
   const used = new Set<string>();
   const out: SwatchOption[] = [];
   for (const item of parsed) {
@@ -132,9 +133,9 @@ export function parseSwatches(raw: string): SwatchOption[] {
     const ar = String(row.ar ?? "").trim();
     const hexRaw = String(row.hex ?? "").trim();
     if (!en && !ar && !hexRaw) continue;
-    if (!en) throw new Error("Each colour or material needs an English name.");
+    if (!en) throw userError("Each colour or material needs an English name.");
     const hex = hexRaw.startsWith("#") ? hexRaw : `#${hexRaw}`;
-    if (!HEX.test(hex)) throw new Error(`“${en}” needs a valid hex colour, like #8b5a2b.`);
+    if (!HEX.test(hex)) throw userError(`“${en}” needs a valid hex colour, like #8b5a2b.`);
     const given = String(row.id ?? "")
       .trim()
       .toLowerCase()

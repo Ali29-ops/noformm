@@ -3,6 +3,7 @@ import { getDb } from "../db";
 import { coupons, type CouponRow } from "../db/schema";
 import { prefixedId } from "../ids";
 import { roundMoney } from "../money";
+import { userError } from "@/lib/user-error";
 
 export function normalizeCode(code: string) {
   return code.trim().toUpperCase().replace(/\s+/g, "");
@@ -53,10 +54,10 @@ export type CouponInput = {
 export async function createCoupon(input: CouponInput) {
   const db = await getDb();
   const code = normalizeCode(input.code);
-  if (!code) throw new Error("Code is required.");
-  if (await getCouponByCode(code)) throw new Error("A coupon with this code already exists.");
+  if (!code) throw userError("Code is required.");
+  if (await getCouponByCode(code)) throw userError("A coupon with this code already exists.");
   if (input.type === "percent" && (input.value <= 0 || input.value > 100)) {
-    throw new Error("Percent must be between 1 and 100.");
+    throw userError("Percent must be between 1 and 100.");
   }
   await db.insert(coupons).values({ ...input, id: prefixedId("CP"), code });
 }

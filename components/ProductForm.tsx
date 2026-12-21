@@ -10,6 +10,7 @@ import { productPhotoAccept, productPhotoPrefix } from "@/lib/product-photo-uplo
 import en from "@/messages/en.json";
 import { formatMoney } from "@/lib/money";
 import type { LiveProduct } from "@/lib/repo/products";
+import { errorMessage } from "@/lib/user-error";
 
 function regularAndDiscount(product?: LiveProduct) {
   const compare = product?.compareAtPrice;
@@ -96,7 +97,7 @@ export function ProductForm({
       if (result?.error) setError(result.error);
     } catch (err) {
       unstable_rethrow(err);
-      const message = err instanceof Error ? err.message : "";
+      const message = errorMessage(err, "");
       if (/Server Components render|unexpected response/i.test(message)) {
         setError(uploading ? `Could not upload “${uploading.name}”. Try saving again.` : "Could not save the product. Please try again.");
       } else {

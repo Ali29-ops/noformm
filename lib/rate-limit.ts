@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { userError } from "@/lib/user-error";
 
 type Bucket = { count: number; resetAt: number };
 
@@ -39,5 +40,5 @@ export async function allowAttempt(scope: string, limit: number, windowSeconds: 
 }
 
 export async function rateLimit(scope: string, limit: number, windowSeconds: number) {
-  if (!(await allowAttempt(scope, limit, windowSeconds))) throw new Error(rateLimitMessage);
+  if (!(await allowAttempt(scope, limit, windowSeconds))) throw userError(rateLimitMessage);
 }

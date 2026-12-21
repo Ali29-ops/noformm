@@ -8,6 +8,7 @@ import { nowIso, prefixedId } from "./ids";
 import { hashPassword, verifyPassword } from "./password";
 import { createSession, destroySession, resolveSession } from "./repo/sessions";
 import { cookieOptions } from "./customer-auth";
+import { userError } from "@/lib/user-error";
 
 const COOKIE = "nf_admin";
 const TTL_SECONDS = 60 * 60 * 24 * 7;
@@ -57,9 +58,9 @@ export async function adminLogout() {
 export async function changeAdminPassword(id: string, current: string, next: string) {
   const db = await getDb();
   const [user] = await db.select().from(adminUsers).where(eq(adminUsers.id, id));
-  if (!user) throw new Error("Admin not found.");
+  if (!user) throw userError("Admin not found.");
   if (!verifyPassword(current, { salt: user.salt, passwordHash: user.passwordHash })) {
-    throw new Error("Current password is not correct.");
+    throw userError("Current password is not correct.");
   }
   const { salt, hash } = hashPassword(next);
   await db.update(adminUsers).set({ salt, passwordHash: hash }).where(eq(adminUsers.id, id));
@@ -82,15 +83,15 @@ export async function createAdmin(input: { name: string; email: string; password
   const db = await getDb();
   const email = input.email.trim().toLowerCase();
   const [exists] = await db.select({ id: adminUsers.id }).from(adminUsers).where(eq(adminUsers.email, email));
-  if (exists) throw new Error("An admin with this email already exists.");
+  if (exists) throw userError("An admin with this email already exists.");
   const { salt, hash } = hashPassword(input.password);
   await db.insert(adminUsers).values({ id: prefixedId("AD"), email, name: input.name.trim(), passwordHash: hash, salt, role: input.role });
 }
 
 export async function deleteAdmin(id: string, actingId: string) {
-  if (id === actingId) throw new Error("You cannot remove your own account.");
+  if (id === actingId) throw userError("You cannot remove your own account.");
   const db = await getDb();
   const all = await db.select({ id: adminUsers.id }).from(adminUsers);
-  if (all.length <= 1) throw new Error("At least one admin must remain.");
+  if (all.length <= 1) throw userError("At least one admin must remain.");
   await db.delete(adminUsers).where(eq(adminUsers.id, id));
 }

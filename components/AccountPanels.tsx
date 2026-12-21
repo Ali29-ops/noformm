@@ -12,6 +12,7 @@ import {
 } from "@/app/auth-actions";
 import { governorates } from "@/lib/egypt";
 import type { AddressRow } from "@/lib/db/schema";
+import { errorMessage } from "@/lib/user-error";
 
 type Status = { ok?: string; error?: string };
 
@@ -28,7 +29,7 @@ function useSubmit(action: (data: FormData) => Promise<unknown>, onDone?: () => 
       setStatus({ ok: t("saved") });
       onDone?.();
     } catch (err) {
-      setStatus({ error: err instanceof Error ? err.message : "Failed." });
+      setStatus({ error: errorMessage(err, "Failed.") });
     } finally {
       setPending(false);
     }

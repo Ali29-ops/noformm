@@ -7,6 +7,7 @@ import { addToCartAction } from "@/app/shop-actions";
 import { announceAdded } from "@/components/CartDrawer";
 import { useMaterialView } from "@/components/ProductView";
 import { colorLegendKey, materialLegendKey, type SwatchOption } from "@/lib/product-options";
+import { errorMessage } from "@/lib/user-error";
 
 function Swatches({
   legend,
@@ -152,7 +153,7 @@ export function AddToCartButton({
         image;
       announceAdded({ name, image: chosenView, priceLabel, variant });
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not add.");
+      setMessage(errorMessage(error, "Could not add."));
     } finally {
       setPending(false);
     }

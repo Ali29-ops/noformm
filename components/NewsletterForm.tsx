@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { subscribeAction } from "@/app/shop-actions";
+import { errorMessage } from "@/lib/user-error";
 
 export function NewsletterForm({
   placeholder,
@@ -23,7 +24,7 @@ export function NewsletterForm({
       await subscribeAction(new FormData(event.currentTarget));
       setState("done");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not subscribe.");
+      setError(errorMessage(err, "Could not subscribe."));
       setState("idle");
     }
   }

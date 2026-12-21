@@ -19,6 +19,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { checkoutSchema, emailSchema, enquirySchema, firstIssue, formToObject } from "@/lib/validation";
 import { subscribe } from "@/lib/repo/newsletter";
 import { recordShopEvent, saveOpenCart } from "@/lib/demand";
+import { userError } from "@/lib/user-error";
 
 async function writeCart(lines: CartLine[]) {
   const jar = await cookies();
@@ -39,27 +40,27 @@ export async function getCartLines() {
 
 export async function addToCartAction(slug: string, collection: string, color?: string, material?: string, size?: string) {
   const product = await getProductBySlug(slug);
-  if (!product || product.collection !== collection) throw new Error("Product not found.");
-  if (product.available < 1) throw new Error("This piece is no longer available.");
+  if (!product || product.collection !== collection) throw userError("Product not found.");
+  if (product.available < 1) throw userError("This piece is no longer available.");
   const colorOptions = resolveColors(product);
   const materialOptions = resolveMaterials(product);
   const chosenColor = color?.trim() || undefined;
   const chosenMaterial = material?.trim() || undefined;
   const sizes = sizesFor(slug);
   if ((sizes.length || size) && !sizes.some((option) => option.id === size)) {
-    throw new Error("Choose a size.");
+    throw userError("Choose a size.");
   }
   if (colorOptions.length && (!chosenColor || !colorOptions.some((item) => item.id === chosenColor))) {
-    throw new Error("Choose a colour.");
+    throw userError("Choose a colour.");
   }
   if (materialOptions.length && (!chosenMaterial || !materialOptions.some((item) => item.id === chosenMaterial))) {
-    throw new Error("Choose a material.");
+    throw userError("Choose a material.");
   }
   const lines = await getCartLines();
   const existing = lines.find((line) => sameLine(line, slug, chosenColor, chosenMaterial, size));
   const quantity = (existing?.quantity ?? 0) + 1;
   const heldQuantity = lines.filter((line) => line.slug === slug).reduce((sum, line) => sum + line.quantity, 0);
-  if ((sizes.length ? heldQuantity + 1 : quantity) > product.available) throw new Error("Not enough pieces in studio.");
+  if ((sizes.length ? heldQuantity + 1 : quantity) > product.available) throw userError("Not enough pieces in studio.");
   const next = existing
     ? lines.map((line) => (sameLine(line, slug, chosenColor, chosenMaterial, size) ? { ...line, quantity } : line))
     : [...lines, { slug, quantity: 1, color: chosenColor, material: chosenMaterial, size }];
@@ -72,13 +73,13 @@ export async function addToCartAction(slug: string, collection: string, color?: 
 export async function setCartQtyAction(slug: string, quantity: number, color?: string, material?: string, size?: string) {
   const product = await getProductBySlug(slug);
   const nextQty = Math.max(0, Math.floor(quantity));
-  if (product && nextQty > product.available) throw new Error("Not enough pieces in studio.");
+  if (product && nextQty > product.available) throw userError("Not enough pieces in studio.");
   const current = await getCartLines();
   if (product && sizesFor(slug).length && nextQty > 0) {
     const otherQuantity = current
       .filter((line) => line.slug === slug && !sameLine(line, slug, color, material, size))
       .reduce((sum, line) => sum + line.quantity, 0);
-    if (otherQuantity + nextQty > product.available) throw new Error("Not enough pieces in studio.");
+    if (otherQuantity + nextQty > product.available) throw userError("Not enough pieces in studio.");
   }
   const before = current.find((line) => sameLine(line, slug, color, material, size))?.quantity ?? 0;
   const lines = current
@@ -138,17 +139,17 @@ export async function quoteAction(input: { governorate: string; coupon: string }
 export async function placeOrderAction(formData: FormData) {
   await rateLimit("checkout", 10, 60);
   const lines = await getCartLines();
-  if (lines.length === 0) throw new Error("Your cart is empty.");
+  if (lines.length === 0) throw userError("Your cart is empty.");
 
   const raw = formToObject(formData);
   raw.acceptTerms = formData.get("acceptTerms") === "on" || formData.get("acceptTerms") === "true";
   raw.saveAddress = formData.get("saveAddress") === "on";
   const parsed = checkoutSchema.safeParse(raw);
-  if (!parsed.success) throw new Error(firstIssue(parsed.error));
+  if (!parsed.success) throw userError(firstIssue(parsed.error));
   const data = parsed.data;
 
   if (data.paymentMethod === "card" && !cardPaymentsConfigured()) {
-    throw new Error("Card payments are not available yet. Choose another payment method.");
+    throw userError("Card payments are not available yet. Choose another payment method.");
   }
 
   const session = await readCustomerSession();
@@ -212,7 +213,7 @@ export async function placeOrderAction(formData: FormData) {
 export async function submitEnquiryAction(formData: FormData) {
   await rateLimit("enquiry", 5, 60);
   const parsed = enquirySchema.safeParse(formToObject(formData));
-  if (!parsed.success) throw new Error(firstIssue(parsed.error));
+  if (!parsed.success) throw userError(firstIssue(parsed.error));
   if (parsed.data.website) return { ok: true as const }; // honeypot hit — pretend success
   const locale = await getLocale();
   const enquiry = await addEnquiry({ ...parsed.data, locale });
@@ -226,12 +227,12 @@ export async function subscribeAction(formData: FormData) {
   await rateLimit("newsletter", 5, 60);
   if (String(formData.get("website") ?? "")) return { ok: true as const }; // honeypot
   const parsed = emailSchema.safeParse(String(formData.get("email") ?? ""));
-  if (!parsed.success) throw new Error(firstIssue(parsed.error));
+  if (!parsed.success) throw userError(firstIssue(parsed.error));
   try {
     await subscribe(parsed.data, await getLocale());
   } catch (error) {
     console.error("newsletter subscribe failed", error);
-    throw new Error("Could not subscribe right now. Please try again later.");
+    throw userError("Could not subscribe right now. Please try again later.");
   }
   return { ok: true as const };
 }
@@ -249,8 +250,8 @@ export async function lookupOrderAction(formData: FormData) {
   await rateLimit("lookup", 10, 60);
   const id = String(formData.get("id") ?? "").trim().toUpperCase();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!id || !email) throw new Error("Order reference and email are required.");
+  if (!id || !email) throw userError("Order reference and email are required.");
   const order = await getOrderForCustomer(id, { email });
-  if (!order) throw new Error("No order matches that reference and email.");
+  if (!order) throw userError("No order matches that reference and email.");
   return { id: order.id, token: order.publicToken };
 }

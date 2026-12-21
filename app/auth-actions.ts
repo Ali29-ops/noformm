@@ -29,6 +29,7 @@ import { notifyPasswordReset, notifyWelcome } from "@/lib/email/notify";
 import { allowAttempt, rateLimit, rateLimitMessage } from "@/lib/rate-limit";
 import { ageOn, parseDob } from "@/lib/birthday";
 import { addressSchema, emailSchema, firstIssue, formToObject, registerSchema } from "@/lib/validation";
+import { userError } from "@/lib/user-error";
 
 type Locale = "en" | "ar";
 
@@ -100,7 +101,7 @@ export async function signOutAction() {
 export async function requestPasswordResetAction(formData: FormData) {
   await rateLimit("reset", 5, 600);
   const email = emailSchema.safeParse(formData.get("email"));
-  if (!email.success) throw new Error("Email looks invalid.");
+  if (!email.success) throw userError("Email looks invalid.");
   const customer = await getCustomerByEmail(email.data);
   if (customer) {
     const token = await createPasswordReset(customer.id);
@@ -114,9 +115,9 @@ export async function resetPasswordAction(formData: FormData) {
   await rateLimit("reset-confirm", 10, 600);
   const token = String(formData.get("token") ?? "");
   const password = String(formData.get("password") ?? "");
-  if (password.length < 8) throw new Error("Password must be at least 8 characters.");
+  if (password.length < 8) throw userError("Password must be at least 8 characters.");
   const customerId = await consumePasswordReset(token);
-  if (!customerId) throw new Error("This reset link is invalid or has expired.");
+  if (!customerId) throw userError("This reset link is invalid or has expired.");
   await setCustomerPassword(customerId, password);
   await destroySubjectSessions("customer", customerId);
   const customer = await getCustomerById(customerId);
@@ -126,20 +127,20 @@ export async function resetPasswordAction(formData: FormData) {
 
 async function requireCustomer() {
   const session = await readCustomerSession();
-  if (!session) throw new Error("Please sign in.");
+  if (!session) throw userError("Please sign in.");
   return session;
 }
 
 export async function updateProfileAction(formData: FormData) {
   const session = await requireCustomer();
   const name = String(formData.get("name") ?? "").trim();
-  if (name.length < 2) throw new Error("Name is required.");
+  if (name.length < 2) throw userError("Name is required.");
   const rawDob = String(formData.get("dateOfBirth") ?? "").trim();
   let dateOfBirth: string | null = null;
   if (rawDob) {
     dateOfBirth = parseDob(rawDob);
     const age = dateOfBirth ? ageOn(dateOfBirth) : null;
-    if (!dateOfBirth || age === null || age < 13 || age > 120) throw new Error("Enter a real date of birth.");
+    if (!dateOfBirth || age === null || age < 13 || age > 120) throw userError("Enter a real date of birth.");
   }
   await updateCustomerProfile(session.id, {
     name,
@@ -156,9 +157,9 @@ export async function changePasswordAction(formData: FormData) {
   const session = await requireCustomer();
   const current = String(formData.get("current") ?? "");
   const next = String(formData.get("password") ?? "");
-  if (next.length < 8) throw new Error("Password must be at least 8 characters.");
+  if (next.length < 8) throw userError("Password must be at least 8 characters.");
   const customer = await getCustomerById(session.id);
-  if (!customer || !verifyPassword(current, customer)) throw new Error("Current password is not correct.");
+  if (!customer || !verifyPassword(current, customer)) throw userError("Current password is not correct.");
   await setCustomerPassword(session.id, next);
   return { ok: true as const };
 }
@@ -166,7 +167,7 @@ export async function changePasswordAction(formData: FormData) {
 export async function saveAddressAction(formData: FormData) {
   const session = await requireCustomer();
   const parsed = addressSchema.safeParse(formToObject(formData));
-  if (!parsed.success) throw new Error(firstIssue(parsed.error));
+  if (!parsed.success) throw userError(firstIssue(parsed.error));
   const id = String(formData.get("id") ?? "");
   const input = {
     ...parsed.data,

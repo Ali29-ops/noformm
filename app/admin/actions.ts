@@ -53,6 +53,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { collectImageUrls, removeOwnedImage, removeProductMedia } from "@/lib/product-media";
 import { productPhotoPrefix } from "@/lib/product-photo-upload";
 import { ProductPhotoExpiredError, stageProductPhoto } from "@/lib/repo/product-photos";
+import { userError } from "@/lib/user-error";
 
 function str(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
@@ -122,7 +123,7 @@ export async function changeAdminPasswordAction(formData: FormData) {
   const admin = await requireAdmin();
   const current = String(formData.get("current") ?? "");
   const next = String(formData.get("password") ?? "");
-  if (next.length < 10) throw new Error("Use at least 10 characters.");
+  if (next.length < 10) throw userError("Use at least 10 characters.");
   await changeAdminPassword(admin.id, current, next);
   await audit(admin.email, "password.change", "admin", admin.id);
   return { ok: true as const };
@@ -138,9 +139,9 @@ export async function updateAdminProfileAction(formData: FormData) {
 
 export async function createAdminAction(formData: FormData) {
   const admin = await requireAdmin();
-  if (admin.role !== "owner") throw new Error("Only owners can add team members.");
+  if (admin.role !== "owner") throw userError("Only owners can add team members.");
   const password = String(formData.get("password") ?? "");
-  if (password.length < 10) throw new Error("Use at least 10 characters.");
+  if (password.length < 10) throw userError("Use at least 10 characters.");
   await createAdmin({
     name: str(formData, "name"),
     email: str(formData, "email"),
@@ -154,7 +155,7 @@ export async function createAdminAction(formData: FormData) {
 
 export async function deleteAdminAction(formData: FormData) {
   const admin = await requireAdmin();
-  if (admin.role !== "owner") throw new Error("Only owners can remove team members.");
+  if (admin.role !== "owner") throw userError("Only owners can remove team members.");
   const id = str(formData, "id");
   await deleteAdmin(id, admin.id);
   await audit(admin.email, "admin.delete", "admin", id);
@@ -169,7 +170,7 @@ function readPrices(formData: FormData) {
   if (!raw || regular <= 0) return { price: regular, compareAtPrice: null as number | null };
   const pct = Number(raw);
   if (!Number.isFinite(pct) || pct < 0 || pct >= 100) {
-    throw new Error("Discount must be a percent from 0 up to 99, or left empty.");
+    throw userError("Discount must be a percent from 0 up to 99, or left empty.");
   }
   if (pct === 0) return { price: regular, compareAtPrice: null as number | null };
   const price = Math.round(regular * (1 - pct / 100) * 100) / 100;
@@ -191,7 +192,7 @@ function galleryImages(formData: FormData, current: string[] | null) {
 
 function readProductInput(formData: FormData, images: string[]): ProductInput {
   const collection = str(formData, "collection") as CollectionId;
-  if (!collectionIds.includes(collection)) throw new Error("Choose a collection.");
+  if (!collectionIds.includes(collection)) throw userError("Choose a collection.");
   const prices = readPrices(formData);
   return {
     collection,
@@ -227,7 +228,7 @@ export async function updateOnHandAction(formData: FormData) {
   const slug = str(formData, "slug");
   const onHand = num(formData, "onHand");
   const product = await getProductBySlug(slug, { includeInactive: true });
-  if (!product) throw new Error("Product not found.");
+  if (!product) throw userError("Product not found.");
   if (onHand === null || product.madeToOrder) return;
   await setOnHand(slug, onHand);
   await audit(admin.email, "stock.set", "product", slug, { onHand });
@@ -284,10 +285,10 @@ export async function addProductAction(formData: FormData) {
   const admin = await requireAdmin();
   if (hasUnprocessedProductPhotos(formData)) return { error: "Refresh the product editor before uploading photos." };
   const name = str(formData, "name");
-  if (!name) throw new Error("Name is required.");
+  if (!name) throw userError("Name is required.");
   const slug = slugify(name);
   if (await getProductBySlug(slug, { includeInactive: true })) {
-    throw new Error("A product with this name already exists.");
+    throw userError("A product with this name already exists.");
   }
   const input = readProductInput(formData, galleryImages(formData, null));
   if (!input.sku) input.sku = await nextSku(input.collection);
@@ -307,7 +308,7 @@ export async function updateProductAction(formData: FormData) {
   if (hasUnprocessedProductPhotos(formData)) return { error: "Refresh the product editor before uploading photos." };
   const slug = str(formData, "slug");
   const current = await getProductBySlug(slug, { includeInactive: true });
-  if (!current) throw new Error("Product not found.");
+  if (!current) throw userError("Product not found.");
   const input = readProductInput(formData, galleryImages(formData, current.images));
   if (!input.sku) input.sku = await nextSku(input.collection);
   let updated;
@@ -337,7 +338,7 @@ export async function deleteProductAction(formData: FormData) {
   const admin = await requireAdmin();
   const slug = str(formData, "slug");
   const product = await getProductBySlug(slug, { includeInactive: true });
-  if (!product) throw new Error("Product not found.");
+  if (!product) throw userError("Product not found.");
   await deleteProduct(slug);
   await removeProductMedia(slug);
   await audit(admin.email, "product.delete", "product", slug);
@@ -381,7 +382,7 @@ export async function orderPaymentAction(formData: FormData) {
   const kind = str(formData, "kind") as PaymentKind;
   const method = (str(formData, "method") || "bank_transfer") as PaymentRecordMethod;
   const amount = num(formData, "amount");
-  if (amount === null) throw new Error("Enter the amount received.");
+  if (amount === null) throw userError("Enter the amount received.");
   const result = await recordPayment(
     id,
     {
@@ -427,12 +428,12 @@ export async function createBostaShipmentAction(formData: FormData) {
   const admin = await requireAdmin();
   const id = str(formData, "id");
   const order = await getOrder(id);
-  if (!order) throw new Error("Order not found.");
+  if (!order) throw userError("Order not found.");
   if (order.shippingProvider === "Bosta" && order.trackingNumber) {
-    throw new Error(`This order already has Bosta shipment ${order.trackingNumber}.`);
+    throw userError(`This order already has Bosta shipment ${order.trackingNumber}.`);
   }
   const districtId = str(formData, "districtId");
-  if (!districtId) throw new Error("Choose the Bosta district for this address.");
+  if (!districtId) throw userError("Choose the Bosta district for this address.");
   const size = str(formData, "size") as BostaSize;
   const cod = num(formData, "cod") ?? 0;
   const { siteUrl } = await getSettings();
@@ -462,9 +463,9 @@ export async function syncBostaAction(formData: FormData) {
   await requireAdmin();
   const id = str(formData, "id");
   const order = await getOrder(id);
-  if (!order?.trackingNumber) throw new Error("This order has no Bosta tracking number.");
+  if (!order?.trackingNumber) throw userError("This order has no Bosta tracking number.");
   const delivery = await getBostaDelivery(order.trackingNumber);
-  if (!delivery.state) throw new Error("Bosta returned no state for this shipment.");
+  if (!delivery.state) throw userError("Bosta returned no state for this shipment.");
   await applyBostaState(id, { ...delivery.state, trackingNumber: delivery.trackingNumber, cod: delivery.cod }, "admin");
   refreshOrders(id);
 }
@@ -482,7 +483,7 @@ export async function resendOrderEmailAction(formData: FormData) {
   const admin = await requireAdmin();
   const id = str(formData, "id");
   const order = await getOrder(id);
-  if (!order) throw new Error("Order not found.");
+  if (!order) throw userError("Order not found.");
   if (order.status === "pending") await notifyOrderPlaced(order);
   else await notifyOrderStatus(order);
   await audit(admin.email, "order.email.resend", "order", id);
@@ -575,14 +576,14 @@ function birthdayCode() {
 export async function sendBirthdayCouponAction(formData: FormData) {
   const admin = await requireAdmin();
   const customer = await getCustomerById(str(formData, "customerId"));
-  if (!customer?.dateOfBirth) throw new Error("This account has no birthday.");
+  if (!customer?.dateOfBirth) throw userError("This account has no birthday.");
   const percent = num(formData, "percent");
   const days = num(formData, "days");
-  if (percent === null || percent < 1 || percent > 90) throw new Error("Discount must be between 1 and 90 percent.");
-  if (days === null || days < 1 || days > 365) throw new Error("Choose how many days the coupon stays valid.");
+  if (percent === null || percent < 1 || percent > 90) throw userError("Discount must be between 1 and 90 percent.");
+  if (days === null || days < 1 || days > 365) throw userError("Choose how many days the coupon stays valid.");
   let code = birthdayCode();
   for (let attempt = 0; attempt < 5 && (await getCouponByCode(code)); attempt += 1) code = birthdayCode();
-  if (await getCouponByCode(code)) throw new Error("Could not create a unique code. Try again.");
+  if (await getCouponByCode(code)) throw userError("Could not create a unique code. Try again.");
   const expires = new Date();
   expires.setDate(expires.getDate() + Math.floor(days));
   expires.setHours(23, 59, 59, 0);

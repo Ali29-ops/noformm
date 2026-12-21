@@ -3,6 +3,7 @@ import { getDb, type Db } from "../db";
 import { products, type ProductRow } from "../db/schema";
 import { collectionIds, type CollectionId } from "../catalog";
 import { publishProductPhotos } from "./product-photos";
+import { userError } from "@/lib/user-error";
 
 export type LiveProduct = Omit<ProductRow, "collection"> & {
   collection: CollectionId;
@@ -120,7 +121,7 @@ type ProductPhotoDrafts = { uploaderId: string; ids: string[] };
 export async function createProduct(slug: string, input: ProductInput, photos?: ProductPhotoDrafts) {
   const db = await getDb();
   const existing = await getProductBySlug(slug, { includeInactive: true });
-  if (existing) throw new Error("A product with this name already exists.");
+  if (existing) throw userError("A product with this name already exists.");
   const values = { slug, source: "custom" as const, ...clean(input), collection: input.collection };
   if (photos?.ids.length) {
     await db.transaction(async (tx) => {
@@ -139,7 +140,7 @@ export async function updateProduct(slug: string, input: Partial<ProductInput>, 
     const result = await writer.update(products)
       .set({ ...clean(input), updatedAt: new Date().toISOString() })
       .where(eq(products.slug, slug));
-    if (result.rowsAffected === 0) throw new Error("Product not found.");
+    if (result.rowsAffected === 0) throw userError("Product not found.");
   };
   if (photos?.ids.length) {
     await db.transaction(async (tx) => {
@@ -155,8 +156,8 @@ export async function updateProduct(slug: string, input: Partial<ProductInput>, 
 export async function deleteProduct(slug: string) {
   const db = await getDb();
   const [row] = await db.select().from(products).where(eq(products.slug, slug));
-  if (!row) throw new Error("Product not found.");
-  if (row.source === "catalog") throw new Error("Catalog pieces cannot be deleted. Deactivate them instead.");
+  if (!row) throw userError("Product not found.");
+  if (row.source === "catalog") throw userError("Catalog pieces cannot be deleted. Deactivate them instead.");
   await db.delete(products).where(eq(products.slug, slug));
 }
 

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { addToCartAction } from "@/app/shop-actions";
 import { Link, useRouter } from "@/i18n/navigation";
 import { colorLegendKey, materialLegendKey, type SwatchOption } from "@/lib/product-options";
+import { errorMessage } from "@/lib/user-error";
 
 export type ComplementCard = {
   slug: string;
@@ -151,7 +152,7 @@ export function CartComplements({
       window.dispatchEvent(new Event("nf-cart"));
       setHeld((prevHeld) => ({ ...prevHeld, [item.slug]: true }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add the piece.");
+      setError(errorMessage(err, "Could not add the piece."));
     } finally {
       setPending(false);
     }

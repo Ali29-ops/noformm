@@ -25,6 +25,7 @@ import { computeTotals, shippingFeeFor } from "../pricing";
 import { getSettings } from "../settings";
 import { evaluateCoupon, getCouponByCode, incrementCouponUse } from "./coupons";
 import { getProductsBySlugs } from "./products";
+import { userDigest, userError } from "@/lib/user-error";
 
 export type Order = OrderRow & { items: OrderItemRow[] };
 export type OrderWithEvents = Order & { events: OrderEventRow[]; payments: OrderPaymentRow[] };
@@ -55,6 +56,8 @@ export class StockError extends Error {
   constructor(slug: string, name: string) {
     super(`Not enough pieces of ${name} in studio.`);
     this.slug = slug;
+    // Readable on the live site too (see lib/user-error.ts).
+    (this as Error & { digest?: string }).digest = userDigest(this.message);
   }
 }
 
@@ -214,9 +217,9 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
 
   const lines = input.lines.map((line) => {
     const product = catalog.find((p) => p.slug === line.slug);
-    if (!product || !product.active) throw new Error(`Piece ${line.slug} is no longer available.`);
+    if (!product || !product.active) throw userError(`Piece ${line.slug} is no longer available.`);
     if (line.size && !sizesFor(line.slug).some((option) => option.id === line.size)) {
-      throw new Error("Choose a valid size.");
+      throw userError("Choose a valid size.");
     }
     const quantity = Math.max(1, Math.floor(line.quantity));
     const en = productCopy(product, "en");
@@ -247,13 +250,13 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
   let couponCode: string | null = null;
   if (input.couponCode?.trim()) {
     const check = evaluateCoupon(await getCouponByCode(input.couponCode), subtotal);
-    if (!check.ok) throw new Error(`Coupon cannot be applied (${check.reason.replace("_", " ")}).`);
+    if (!check.ok) throw userError(`Coupon cannot be applied (${check.reason.replace("_", " ")}).`);
     discount = check.discount;
     couponCode = check.coupon.code;
   }
 
   if (input.paymentMethod === "bank_transfer" && !settings.bankTransferEnabled)
-    throw new Error("Bank transfer is not available.");
+    throw userError("Bank transfer is not available.");
 
   const shippingFee = await shippingFeeFor(input.address.governorate, settings);
   const totals = computeTotals({ subtotal, shippingFee, discount, settings });
@@ -367,10 +370,10 @@ export async function transitionOrder(
 ) {
   const db = await getDb();
   const order = await getOrder(id);
-  if (!order) throw new Error("Order not found.");
+  if (!order) throw userError("Order not found.");
   if (order.status === to) return order;
   if (!canTransition(order.status, to)) {
-    throw new Error(`Cannot move an order from ${order.status} to ${to}.`);
+    throw userError(`Cannot move an order from ${order.status} to ${to}.`);
   }
   // Nothing moves forward from "pending" without the deposit.
   if (order.status === "pending" && to !== "cancelled" && !depositCovered(order)) {
@@ -462,15 +465,15 @@ export type RecordPaymentResult = {
 export async function recordPayment(id: string, input: RecordPaymentInput, actor: OrderEventRow["actor"]): Promise<RecordPaymentResult> {
   const db = await getDb();
   const order = await getOrder(id);
-  if (!order) throw new Error("Order not found.");
-  if (order.status === "cancelled" && input.kind !== "refund") throw new Error("This order is cancelled.");
+  if (!order) throw userError("Order not found.");
+  if (order.status === "cancelled" && input.kind !== "refund") throw userError("This order is cancelled.");
   const amount = roundMoney(Math.abs(input.amount));
-  if (amount <= 0) throw new Error("Enter an amount greater than zero.");
+  if (amount <= 0) throw userError("Enter an amount greater than zero.");
   if (input.kind !== "refund" && amount > balanceDue(order) + 0.005) {
-    throw new Error(`Only ${balanceDue(order)} ${order.currency} is still due on this order.`);
+    throw userError(`Only ${balanceDue(order)} ${order.currency} is still due on this order.`);
   }
   if (input.kind === "refund" && amount > order.amountPaid + 0.005) {
-    throw new Error(`Only ${order.amountPaid} ${order.currency} has been paid on this order.`);
+    throw userError(`Only ${order.amountPaid} ${order.currency} has been paid on this order.`);
   }
 
   const at = nowIso();
@@ -535,7 +538,7 @@ export async function recordPayment(id: string, input: RecordPaymentInput, actor
 export async function markPaymentFailed(id: string, actor: OrderEventRow["actor"], message = "") {
   const db = await getDb();
   const order = await getOrder(id);
-  if (!order) throw new Error("Order not found.");
+  if (!order) throw userError("Order not found.");
   const at = nowIso();
   await db.transaction(async (tx) => {
     const patch: Partial<OrderRow> = { updatedAt: at };

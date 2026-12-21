@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { collectionIds, getProductsByCollection, type CollectionId } from "@/lib/catalog";
 import { submitEnquiryAction } from "@/app/shop-actions";
+import { errorMessage } from "@/lib/user-error";
 
 export function ContactForm({
   submitLabel,
@@ -46,7 +47,7 @@ export function ContactForm({
       await submitEnquiryAction(data);
       setSent(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send.");
+      setError(errorMessage(err, "Could not send."));
     } finally {
       setPending(false);
     }
