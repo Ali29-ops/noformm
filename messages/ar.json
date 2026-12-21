@@ -302,6 +302,8 @@
     "previous": "السابق",
     "next": "التالي",
     "piecesInPhoto": "القطع في هذه الغرفة",
+    "shopRoom": "تسوّق هذه الغرفة",
+    "pieceCount": "{count, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}",
     "viewPiece": "عرض القطعة",
     "added": "أُضيفت",
     "closePopup": "إغلاق",

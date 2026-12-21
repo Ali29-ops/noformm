@@ -65,7 +65,7 @@ export function CollectionsMenu({
     leaveTimer.current = window.setTimeout(() => setOpen(false), 220);
   }
 
-  const linkClass = "draw-underline font-sans text-[11px] uppercase tracking-label";
+  const linkClass = "draw-underline font-sans text-[11px] uppercase tracking-label whitespace-nowrap";
 
   return (
     <>

@@ -84,7 +84,7 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
               : scrolled
                 ? "border-b border-hardwood/15 bg-ivory/55 backdrop-blur-xl backdrop-saturate-150"
                 : "border-b border-hardwood/25 bg-ivory"
-        } ${open ? "lg:block hidden" : ""}`}
+        } ${open ? "xl:block hidden" : ""}`}
         onMouseEnter={() => setBarHover(true)}
         onMouseLeave={() => setBarHover(false)}
       >
@@ -93,7 +93,7 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
             <Logo inverted={inverted} />
           </Link>
 
-          <nav className="hidden items-center gap-7 xl:gap-10 lg:flex" aria-label={t("menu")}>
+          <nav className="hidden items-center gap-6 2xl:gap-10 xl:flex" aria-label={t("menu")}>
             <CollectionsMenu catalog={catalog} onOpenChange={setMegaOpen} />
             <Link
               href="/collections"
@@ -113,7 +113,7 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
             </Link>
           </nav>
 
-          <div className="hidden items-center gap-1 lg:flex">
+          <div className="hidden items-center gap-1 xl:flex">
             <Link href="/products#search" className={iconLink} aria-label={t("search")} title={t("search")}>
               <SearchIcon />
             </Link>
@@ -133,7 +133,7 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
             </span>
           </div>
 
-          <div className="flex items-center gap-1 lg:hidden">
+          <div className="flex items-center gap-1 xl:hidden">
             <Link href="/products#search" className={iconLink} aria-label={t("search")}>
               <SearchIcon />
             </Link>
@@ -159,7 +159,7 @@ export function Header({ signedIn, catalog }: { signedIn: boolean; catalog: NavC
       {open ? (
         <div
           id="site-menu"
-          className="fixed inset-0 z-[60] flex h-[100dvh] max-h-[100dvh] flex-col bg-ivory text-charcoal lg:hidden"
+          className="fixed inset-0 z-[60] flex h-[100dvh] max-h-[100dvh] flex-col bg-ivory text-charcoal xl:hidden"
         >
           <div className="flex shrink-0 items-center justify-between px-6 py-4">
             {shopOpen ? (

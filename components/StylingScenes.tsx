@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { addToCartAction } from "@/app/shop-actions";
 import { announceAdded } from "@/components/CartDrawer";
+import { BagIcon } from "@/components/Icons";
 
 export type StylingPiece = {
   slug: string;
@@ -96,7 +97,8 @@ export function StylingScenes({ scenes }: { scenes: StylingScene[] }) {
               setError("");
               setOpenId(item.id);
             }}
-            className="group relative block w-full overflow-hidden text-start"
+            aria-haspopup="dialog"
+            className="group relative block w-full cursor-pointer overflow-hidden text-start outline-none focus-visible:ring-2 focus-visible:ring-charcoal focus-visible:ring-offset-4 focus-visible:ring-offset-ivory"
           >
             <span className="relative block aspect-[4/3]">
               <Image
@@ -106,8 +108,29 @@ export function StylingScenes({ scenes }: { scenes: StylingScene[] }) {
                 priority={index < 2}
                 sizes="(min-width: 768px) 40vw, 100vw"
                 unoptimized={photoUnoptimized(item.src)}
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                className="object-cover transition-transform duration-700 group-hover:scale-[1.05]"
               />
+              {/* Shade so the label reads, deepening on hover to show the photo reacts. */}
+              <span
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-charcoal/10 to-charcoal/25 transition-opacity duration-500 group-hover:opacity-90"
+              />
+            </span>
+            {/* Always-visible call to action: phones have no hover, so the photo must say it opens. */}
+            <span className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 sm:inset-x-5 sm:bottom-5">
+              <span className="inline-flex h-11 items-center gap-2.5 rounded-full bg-ivory/95 pe-5 ps-4 font-sans text-[11px] font-medium uppercase tracking-label text-charcoal shadow-[0_6px_20px_rgba(30,32,31,0.25)] transition-colors duration-300 group-hover:bg-charcoal group-hover:text-ivory">
+                <BagIcon className="h-4 w-4" />
+                {t("shopRoom")}
+                {item.pieces.length > 0 ? (
+                  <span className="normal-case tracking-normal opacity-70">· {t("pieceCount", { count: item.pieces.length })}</span>
+                ) : null}
+              </span>
+              <span
+                aria-hidden
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ivory/70 text-ivory transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+              >
+                →
+              </span>
             </span>
             <span className="absolute start-4 top-4 text-ivory sm:start-5 sm:top-5">
               <span className="block font-serif text-3xl leading-none">{String(index + 1).padStart(2, "0")}</span>

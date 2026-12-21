@@ -302,6 +302,8 @@
     "previous": "Previous",
     "next": "Next",
     "piecesInPhoto": "Pieces in this room",
+    "shopRoom": "Shop this room",
+    "pieceCount": "{count, plural, one {# piece} other {# pieces}}",
     "viewPiece": "View piece",
     "added": "Added",
     "closePopup": "Close",
