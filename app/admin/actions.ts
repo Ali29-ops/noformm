@@ -375,6 +375,44 @@ export async function orderTransitionAction(formData: FormData) {
   refreshOrders(id);
 }
 
+/**
+ * Move several orders to one status from the orders list. Each order follows the same
+ * rules as its own page; orders that cannot move are reported back, the rest still move.
+ */
+export async function bulkOrderStatusAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const to = str(formData, "to") as OrderStatus;
+  if (!(["confirmed", "processing", "shipped", "delivered", "cancelled"] as string[]).includes(to)) {
+    throw userError("Choose a status.");
+  }
+  const ids = [...new Set(formData.getAll("ids").map(String).filter(Boolean))];
+  if (ids.length === 0) throw userError("Select at least one order.");
+  const notify = bool(formData, "notify");
+  const moved: string[] = [];
+  const failed: { id: string; reason: string }[] = [];
+  for (const id of ids) {
+    try {
+      const current = await getOrder(id);
+      if (current?.status === to) {
+        failed.push({ id, reason: `It is already ${to}.` });
+        continue;
+      }
+      const order = await transitionOrder(id, to, "admin", {
+        reason: to === "cancelled" ? str(formData, "reason") || undefined : undefined,
+        recordedBy: admin.email,
+        message: `${admin.name} moved the order to ${to} (from the orders list)`,
+      });
+      await audit(admin.email, `order.${to}`, "order", id, { bulk: true });
+      if (notify) await notifyOrderStatus(order);
+      moved.push(id);
+    } catch (error) {
+      failed.push({ id, reason: error instanceof Error ? error.message : "Could not update." });
+    }
+  }
+  refreshOrders();
+  return { moved, failed };
+}
+
 /** Record a deposit, balance, or refund against an order. */
 export async function orderPaymentAction(formData: FormData) {
   const admin = await requireAdmin();

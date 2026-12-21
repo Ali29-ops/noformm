@@ -5,6 +5,8 @@ import { getSettings } from "@/lib/settings";
 import { formatMoney } from "@/lib/money";
 import { PageTitle, PaymentBadge, StatusBadge, formatDate } from "@/components/admin/ui";
 import type { OrderStatus } from "@/lib/db/schema";
+import { BulkOrderStatus, SelectAllOrders } from "@/components/admin/BulkOrderStatus";
+import { BULK_FORM_ID } from "@/components/admin/bulk-orders";
 
 export const dynamic = "force-dynamic";
 
@@ -69,10 +71,15 @@ export default async function AdminOrdersPage({
         </form>
       </div>
 
-      <div className="mt-8 overflow-x-auto">
-        <table className="w-full min-w-[860px] text-left text-sm">
+      <BulkOrderStatus />
+
+      <div className="mt-6 overflow-x-auto">
+        <table className="w-full min-w-[900px] text-left text-sm">
           <thead>
             <tr className="label border-b border-hardwood/25">
+              <th className="w-10 py-3 font-normal">
+                <SelectAllOrders />
+              </th>
               <th className="py-3 font-normal">Ref</th>
               <th className="py-3 font-normal">Date</th>
               <th className="py-3 font-normal">Customer</th>
@@ -84,7 +91,17 @@ export default async function AdminOrdersPage({
           </thead>
           <tbody>
             {rows.map((order) => (
-              <tr key={order.id} className="border-b border-hardwood/15 align-top hover:bg-charcoal/[0.03]">
+              <tr key={order.id} className="border-b border-hardwood/15 align-top hover:bg-charcoal/[0.03] has-[:checked]:bg-charcoal/[0.05]">
+                <td className="py-4">
+                  <input
+                    type="checkbox"
+                    name="ids"
+                    value={order.id}
+                    form={BULK_FORM_ID}
+                    aria-label={`Select ${order.id}`}
+                    className="h-4 w-4 cursor-pointer"
+                  />
+                </td>
                 <td className="py-4 font-serif">
                   <Link href={`/admin/orders/${order.id}`} className="draw-underline">
                     {order.id}
@@ -125,7 +142,7 @@ export default async function AdminOrdersPage({
             ))}
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-8 text-hardwood">
+                <td colSpan={8} className="py-8 text-hardwood">
                   No orders match.
                 </td>
               </tr>

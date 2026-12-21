@@ -350,6 +350,7 @@ export class DepositRequiredError extends Error {
     super(
       `The deposit has not been received. ${depositDue(order)} ${order.currency} is still due before this order can be confirmed.`,
     );
+    (this as Error & { digest?: string }).digest = userDigest(this.message);
   }
 }
 
