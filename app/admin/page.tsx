@@ -7,7 +7,7 @@ import { getSettings } from "@/lib/settings";
 import { formatMoney } from "@/lib/money";
 import { productCopy } from "@/lib/product-copy";
 import { PageTitle, PaymentBadge, Stat, StatusBadge, formatDate } from "@/components/admin/ui";
-import { emailTransportStatus } from "@/lib/email/send";
+import { transportConfigured } from "@/lib/email/send";
 import { cardPaymentsConfigured, shippingApiConfigured } from "@/lib/settings";
 import { demandBoard } from "@/lib/demand";
 import { daysUntilBirthday } from "@/lib/birthday";
@@ -46,7 +46,7 @@ export default async function AdminHomePage() {
   const thisMonth = live.filter((o) => new Date(o.createdAt) >= monthStart);
 
   const setupItems = [
-    { ok: emailTransportStatus() === "resend", label: "Email transport", hint: "Set RESEND_API_KEY and EMAIL_FROM. Until then every email is stored in Mail as “logged”." },
+    { ok: await transportConfigured(), label: "Email transport", hint: "Open Mail and press Connect Outlook. Until then every email is stored in Mail as “logged”." },
     { ok: cardPaymentsConfigured(), label: "Card payments (Paymob)", hint: "Set PAYMOB_API_KEY and PAYMOB_INTEGRATION_ID to open the card option at checkout." },
     { ok: shippingApiConfigured(), label: "Shipping (Bosta)", hint: "Set BOSTA_API_KEY to create shipments from an order. Tracking numbers can be entered manually meanwhile." },
     { ok: settings.siteUrl.startsWith("https://"), label: "Public site URL", hint: `Emails link to ${settings.siteUrl}. Set it in Settings.` },

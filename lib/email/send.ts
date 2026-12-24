@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "../db";
 import { emails, type EmailRow } from "../db/schema";
 import { nowIso, prefixedId } from "../ids";
+import { outlookStatus, sendWithOutlook } from "./outlook";
 
 export type OutgoingEmail = {
   to: string;
@@ -13,11 +14,19 @@ export type OutgoingEmail = {
   relatedId?: string;
 };
 
-function transportConfigured() {
-  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+/** Outlook wins when both are set up. */
+export async function emailTransportStatus() {
+  if ((await outlookStatus()).connected) return "outlook" as const;
+  if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM) return "resend" as const;
+  return "outbox-only" as const;
+}
+
+export async function transportConfigured() {
+  return (await emailTransportStatus()) !== "outbox-only";
 }
 
 async function deliver(row: Pick<EmailRow, "to" | "subject" | "html" | "text">) {
+  if ((await emailTransportStatus()) === "outlook") return sendWithOutlook(row);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -56,7 +65,7 @@ export async function sendEmail(input: OutgoingEmail) {
     relatedId: input.relatedId ?? null,
   };
   if (!base.to) return null;
-  if (!transportConfigured()) {
+  if (!(await transportConfigured())) {
     await db.insert(emails).values({ ...base, status: "logged", attempts: 0 });
     if (process.env.NODE_ENV !== "production") {
       console.log(`[mail:logged] → ${base.to} · ${base.subject}`);
@@ -72,7 +81,7 @@ export async function attemptDelivery(id: string) {
   const db = await getDb();
   const [row] = await db.select().from(emails).where(eq(emails.id, id));
   if (!row) return;
-  if (!transportConfigured()) {
+  if (!(await transportConfigured())) {
     await db.update(emails).set({ status: "logged" }).where(eq(emails.id, id));
     return;
   }
@@ -103,8 +112,4 @@ export async function getEmail(id: string) {
   const db = await getDb();
   const [row] = await db.select().from(emails).where(eq(emails.id, id));
   return row ?? null;
-}
-
-export function emailTransportStatus() {
-  return transportConfigured() ? ("resend" as const) : ("outbox-only" as const);
 }

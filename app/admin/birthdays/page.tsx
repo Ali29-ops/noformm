@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { daysUntilBirthday, formatBirthday } from "@/lib/birthday";
-import { emailTransportStatus } from "@/lib/email/send";
+import { transportConfigured } from "@/lib/email/send";
 import { listCustomers } from "@/lib/repo/customers";
 import { Button, PageTitle } from "@/components/admin/ui";
 import { sendBirthdayCouponAction } from "../actions";
@@ -21,7 +21,7 @@ export default async function AdminBirthdaysPage({
     .filter((customer) => customer.dateOfBirth)
     .sort((a, b) => (daysUntilBirthday(a.dateOfBirth!) ?? 999) - (daysUntilBirthday(b.dateOfBirth!) ?? 999));
   const missing = rows.length - withBirthday.length;
-  const mailLive = emailTransportStatus() === "resend";
+  const mailLive = await transportConfigured();
 
   return (
     <div>

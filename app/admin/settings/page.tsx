@@ -1,6 +1,6 @@
 import { requireAdmin, listAdmins } from "@/lib/admin-auth";
 import { getSettings, cardPaymentsConfigured, shippingApiConfigured } from "@/lib/settings";
-import { emailTransportStatus } from "@/lib/email/send";
+import { transportConfigured } from "@/lib/email/send";
 import { getDb } from "@/lib/db";
 import { shippingRates } from "@/lib/db/schema";
 import { governorates } from "@/lib/egypt";
@@ -26,12 +26,12 @@ export default async function AdminSettingsPage() {
 
   return (
     <div>
-      <PageTitle title="Settings." lede="Store, payments, delivery, and the team. Secrets (API keys) live in .env.local, never here." />
+      <PageTitle title="Settings." lede="Store, payments, delivery, and the team. Payment and delivery keys live in .env.local, never here." />
 
       <section className="mt-12 border-t border-hardwood/25 pt-8">
         <h2 className="font-serif text-2xl">Integrations</h2>
         <ul className="mt-4 grid gap-4 text-sm md:grid-cols-3">
-          <Integration on={emailTransportStatus() === "resend"} name="Email · Resend" env="RESEND_API_KEY, EMAIL_FROM, EMAIL_REPLY_TO" note="Until set, emails are stored in Mail as “logged” so you can read what would have gone out." />
+          <Integration on={await transportConfigured()} name="Email · Outlook" env="Mail → Connect Outlook" note="Until set, emails are stored in Mail as “logged” so you can read what would have gone out." />
           <Integration on={cardPaymentsConfigured()} name="Payments · Paymob" env="PAYMOB_API_KEY, PAYMOB_INTEGRATION_ID, PAYMOB_IFRAME_ID, PAYMOB_HMAC_SECRET" note="Opens the card option at checkout. Orders already carry providerOrderId / providerTransactionId fields for the webhook." />
           <Integration on={shippingApiConfigured()} name="Shipping · Bosta" env="BOSTA_API_KEY, BOSTA_API_URL, BOSTA_WEBHOOK_SECRET" note="‘Create Bosta shipment’ on an order books the courier and saves tracking. Deliveries close themselves through /api/webhooks/bosta." />
         </ul>

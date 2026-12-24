@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
@@ -42,7 +43,8 @@ import {
   type BostaSize,
 } from "@/lib/shipping/bosta";
 import { applyBostaState } from "@/lib/shipping/bosta-sync";
-import { attemptDelivery } from "@/lib/email/send";
+import { attemptDelivery, sendEmail } from "@/lib/email/send";
+import { beginOutlook, disconnectOutlook, OutlookError, outlookStatus } from "@/lib/email/outlook";
 import { notifyBirthdayCoupon, notifyOrderPlaced, notifyOrderStatus, notifyPaymentReceived } from "@/lib/email/notify";
 import { audit } from "@/lib/repo/audit";
 import { getDb } from "@/lib/db";
@@ -752,4 +754,54 @@ export async function retryEmailAction(formData: FormData) {
   await requireAdmin();
   await attemptDelivery(str(formData, "id"));
   revalidatePath("/admin/mail");
+}
+
+/** Sends the owner to Microsoft to sign in; /api/outlook/callback finishes the job. */
+export async function connectOutlookAction(formData: FormData) {
+  const admin = await requireAdmin();
+  if (admin.role !== "owner") redirect("/admin/mail?outlook=owner");
+  // Next checks that Origin matches this site before running any server action.
+  const origin = (await headers()).get("origin") ?? "";
+  let target = "/admin/mail?outlook=failed";
+  if (/^https?:\/\//.test(origin)) {
+    try {
+      target = await beginOutlook({
+        tenantId: str(formData, "tenantId"),
+        clientId: str(formData, "clientId"),
+        secret: str(formData, "secret"),
+        origin,
+        adminId: admin.id,
+      });
+    } catch (error) {
+      if (!(error instanceof OutlookError)) throw error;
+      target = `/admin/mail?outlook=${error.result}`;
+    }
+  }
+  redirect(target);
+}
+
+export async function disconnectOutlookAction() {
+  const admin = await requireAdmin();
+  if (admin.role !== "owner") redirect("/admin/mail?outlook=owner");
+  await disconnectOutlook();
+  await audit(admin.email, "outlook.disconnected", "settings");
+  revalidatePath("/admin", "layout");
+  redirect("/admin/mail?outlook=disconnected");
+}
+
+/** Sends to the connected mailbox itself, then opens the result. */
+export async function sendTestEmailAction() {
+  await requireAdmin();
+  const { mailbox } = await outlookStatus();
+  const id = mailbox
+    ? await sendEmail({
+        to: mailbox,
+        subject: "NO FORM test email",
+        html: "<p>Your website can send emails from this Outlook mailbox.</p>",
+        text: "Your website can send emails from this Outlook mailbox.",
+        template: "test",
+      })
+    : null;
+  revalidatePath("/admin/mail");
+  redirect(id ? `/admin/mail?id=${id}` : "/admin/mail");
 }

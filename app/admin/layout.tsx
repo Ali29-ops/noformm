@@ -2,7 +2,7 @@ import "../globals.css";
 import { Outfit, Instrument_Serif } from "next/font/google";
 import { AdminNav } from "@/components/AdminNav";
 import { readAdminSession } from "@/lib/admin-auth";
-import { emailTransportStatus } from "@/lib/email/send";
+import { transportConfigured } from "@/lib/email/send";
 import { cardPaymentsConfigured, shippingApiConfigured } from "@/lib/settings";
 
 const outfit = Outfit({
@@ -28,7 +28,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await readAdminSession();
   const integrations = {
-    mail: emailTransportStatus() === "resend",
+    mail: await transportConfigured(),
     payments: cardPaymentsConfigured(),
     shipping: shippingApiConfigured(),
   };
