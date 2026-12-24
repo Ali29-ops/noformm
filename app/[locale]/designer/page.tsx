@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getSettings, studioWhatsAppDigits } from "@/lib/settings";
+import { toWhatsAppDigits } from "@/lib/settings";
 import type { Locale } from "@/i18n/routing";
+
+/** The designer's own WhatsApp, separate from the studio number in Admin settings. */
+const DESIGNER_WHATSAPP = "01007755999";
 
 export async function generateMetadata({
   params,
@@ -24,12 +27,9 @@ export default async function DesignerPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const [t, settings] = await Promise.all([getTranslations("designer"), getSettings()]);
+  const t = await getTranslations("designer");
   const paragraphs = t.raw("paragraphs") as string[];
-  const whatsapp = studioWhatsAppDigits(settings);
-  const talkHref = whatsapp
-    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(t("whatsappText"))}`
-    : `https://wa.me/?text=${encodeURIComponent(t("whatsappText"))}`;
+  const talkHref = `https://wa.me/${toWhatsAppDigits(DESIGNER_WHATSAPP)}?text=${encodeURIComponent(t("whatsappText"))}`;
 
   return (
     <div className="px-6 pb-28 pt-32 md:px-12 md:pt-40">
