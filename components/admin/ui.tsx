@@ -51,7 +51,7 @@ const paymentTone: Record<PaymentStatus, string> = {
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
   return (
-    <span className={`inline-block border px-2 py-1 font-sans text-[10px] uppercase tracking-wide ${statusTone[status]}`}>
+    <span className={`inline-block whitespace-nowrap border px-2 py-1 font-sans text-[10px] uppercase tracking-wide ${statusTone[status]}`}>
       {status}
     </span>
   );
@@ -59,7 +59,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
 
 export function PaymentBadge({ status }: { status: PaymentStatus }) {
   return (
-    <span className={`inline-block border px-2 py-1 font-sans text-[10px] uppercase tracking-wide ${paymentTone[status]}`}>
+    <span className={`inline-block whitespace-nowrap border px-2 py-1 font-sans text-[10px] uppercase tracking-wide ${paymentTone[status]}`}>
       {status === "unpaid" ? "awaiting deposit" : status === "deposit_paid" ? "deposit paid" : status.replace("_", " ")}
     </span>
   );

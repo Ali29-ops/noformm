@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { bulkOrderStatusAction } from "@/app/admin/actions";
 import { errorMessage } from "@/lib/user-error";
+import { useConfirm } from "@/components/admin/ConfirmDialog";
 
 import { BULK_FORM_ID } from "@/components/admin/bulk-orders";
 
@@ -65,6 +66,7 @@ export function BulkOrderStatus() {
   const [to, setTo] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const { ask, dialog } = useConfirm();
   const [result, setResult] = useState<{ moved: string[]; failed: { id: string; reason: string }[] } | null>(null);
 
   useEffect(() => {
@@ -85,13 +87,28 @@ export function BulkOrderStatus() {
 
   return (
     <div className="mt-6">
+      {dialog}
       <form
         id={BULK_FORM_ID}
-        action={async (data) => {
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
           if (!to) return setError("Choose a status.");
           const label = targets.find((t) => t.value === to)?.label ?? to;
-          if (to === "cancelled" && !confirm(`Cancel ${count} order${count === 1 ? "" : "s"}? Their stock returns to the studio.`)) return;
-          if (to !== "cancelled" && !confirm(`Move ${count} order${count === 1 ? "" : "s"} to ${label}?`)) return;
+          const orders = `${count} order${count === 1 ? "" : "s"}`;
+          const emailed = data.get("notify") ? " Customers will be emailed." : " No emails will be sent.";
+          const ok = await ask(
+            to === "cancelled"
+              ? {
+                  title: `Cancel ${orders}?`,
+                  body: `Their pieces go back into stock. A cancelled order cannot be reopened.${emailed}`,
+                  action: count === 1 ? "Cancel order" : "Cancel orders",
+                  dismiss: count === 1 ? "Keep order" : "Keep orders",
+                  tone: "danger",
+                }
+              : { title: `Move ${orders} to ${label}?`, body: emailed.trim(), action: `Mark ${label.toLowerCase()}` },
+          );
+          if (!ok) return;
           setPending(true);
           setError("");
           setResult(null);

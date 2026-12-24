@@ -58,7 +58,7 @@ export default async function AdminHomePage() {
     <div>
       <PageTitle title="Overview." lede={`${formatDate(new Date().toISOString(), false)} · ${orders.length} orders in total`} />
 
-      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Stat label="Collected" value={money(revenue)} hint="Deposits + balances received" />
         <Stat label="Outstanding" value={money(pipeline)} hint="Still to collect on live orders" />
         <Stat label="This month" value={String(thisMonth.length)} hint={money(thisMonth.reduce((s, o) => s + o.total, 0))} />
@@ -91,7 +91,7 @@ export default async function AdminHomePage() {
         </div>
       </section>
 
-      <section className="mt-16 grid gap-16 lg:grid-cols-[2fr_1fr]">
+      <section className="mt-16 grid grid-cols-[minmax(0,1fr)] gap-16 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div>
           <div className="flex items-end justify-between">
             <h2 className="font-serif text-3xl">Recent orders</h2>

@@ -23,8 +23,8 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
         title="Customers."
         lede={`${rows.length} accounts. Guest orders appear under Orders only.`}
         action={
-          <form className="flex gap-2">
-            <input name="q" defaultValue={q} placeholder="Search name, email, phone" className="mt-0 w-72" />
+          <form className="flex w-full gap-2 sm:w-auto">
+            <input name="q" defaultValue={q} placeholder="Search name, email, phone" className="mt-0 min-w-0 flex-1 sm:w-72 sm:flex-none" />
             <button type="submit" className="label">
               Search
             </button>

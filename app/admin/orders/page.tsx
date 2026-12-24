@@ -62,9 +62,9 @@ export default async function AdminOrdersPage({
             </Link>
           ))}
         </div>
-        <form className="flex gap-2">
+        <form className="flex w-full gap-2 sm:w-auto">
           <input type="hidden" name="status" value={filter} />
-          <input name="q" defaultValue={q} placeholder="Search ref, name, email, phone" className="mt-0 w-72" />
+          <input name="q" defaultValue={q} placeholder="Search ref, name, email, phone" className="mt-0 min-w-0 flex-1 sm:w-72 sm:flex-none" />
           <button type="submit" className="label">
             Search
           </button>
@@ -74,7 +74,7 @@ export default async function AdminOrdersPage({
       <BulkOrderStatus />
 
       <div className="mt-6 overflow-x-auto">
-        <table className="w-full min-w-[900px] text-left text-sm">
+        <table className="w-full min-w-[900px] text-left [&_td:not(:last-child)]:pe-3 text-sm">
           <thead>
             <tr className="label border-b border-hardwood/25">
               <th className="w-10 py-3 font-normal">

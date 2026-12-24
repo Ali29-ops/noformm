@@ -145,7 +145,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                   hint={`Books a real Bosta pickup, saves the tracking number and moves the order to shipped.${
                     guessedDistrict ? ` District matched: ${guessedDistrict.districtName}.` : " Pick the district."
                   }`}
-                  confirm={`Create a live Bosta shipment for ${order.id}? A courier will be booked to collect it.`}
+                  confirm={{ title: "Book a Bosta courier?", body: `This creates a live shipment for ${order.id}, and a courier will come to collect it.`, action: "Book courier" }}
                   fields={[
                     {
                       name: "districtId",
@@ -215,7 +215,13 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                   to="cancelled"
                   label="Cancel order"
                   tone="danger"
-                  confirm="Cancel this order? Reserved or committed stock returns to the studio."
+                  confirm={{
+                    title: "Cancel this order?",
+                    body: `${order.id} for ${order.customerName}. The pieces go back into stock, and the customer is emailed. A cancelled order cannot be reopened.`,
+                    action: "Cancel order",
+                    dismiss: "Keep order",
+                    tone: "danger",
+                  }}
                   fields={[{ name: "reason", label: "Reason (shown to the customer)", defaultValue: "" }]}
                 />
               ) : null}
@@ -295,7 +301,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                 />
               ) : null}
               {order.status === "pending" && order.paymentMethod === "card" && order.amountPaid === 0 ? (
-                <OrderActionForm action={orderPaymentFailedAction} id={order.id} label="Card payment failed" tone="danger" confirm="Cancel this order and release its stock?" />
+                <OrderActionForm action={orderPaymentFailedAction} id={order.id} label="Card payment failed" tone="danger" confirm={{ title: "Mark the payment as failed?", body: "This cancels the order and puts its pieces back into stock.", action: "Cancel order", dismiss: "Keep order", tone: "danger" }} />
               ) : null}
             </div>
             {order.payments.length > 0 ? (

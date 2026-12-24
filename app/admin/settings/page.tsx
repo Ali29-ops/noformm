@@ -131,7 +131,7 @@ export default async function AdminSettingsPage() {
       <StatusForm action={saveShippingRatesAction} className="mt-16 border-t border-hardwood/25 pt-8" submitLabel="Save rates">
         <h2 className="font-serif text-2xl">Delivery rates by governorate</h2>
         <p className="mt-2 text-sm text-hardwood">A fee of 0 falls back to the default delivery fee. Untick to stop delivering to a governorate.</p>
-        <div className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {governorates.map((g) => {
             const rate = rateFor(g.id);
             return (
